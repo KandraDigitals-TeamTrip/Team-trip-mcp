@@ -18,59 +18,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 
 import { config, configProblems } from './config.js';
 import { readTools } from './tools/read.js';
-
-const server = new McpServer(
-    { name: 'teamtrip', version: '0.1.0' },
-    {
-        instructions:
-            'Fills in TeamTrip dashboard forms. Packages are created as hidden drafts; ' +
-            'a person reviews and publishes them. Before writing a package, call ' +
-            'list_segments and list_event_types so you use real ids, and read the ' +
-            'teamtrip://field-limits resource so you write values that will validate.',
-    }
-);
-
-/**
- * Tool results have to be content blocks. Returning a plain object would
- * be dropped silently, so every tool goes through here: the value is
- * serialised once, and a thrown error comes back as text the model can
- * act on instead of killing the call.
- */
-function register({ name, config: cfg, run }) {
-    server.registerTool(name, cfg, async (args) => {
-        try {
-            const value = await run(args || {});
-            return {
-                content: [{ type: 'text', text: JSON.stringify(value, null, 2) }],
-            };
-        } catch (e) {
-            return {
-                isError: true,
-                content: [{ type: 'text', text: e.message || String(e) }],
-            };
-        }
-    });
-}
-
-for (const tool of readTools) register(tool);
-
-/**
- * The field limits, as a resource rather than a tool. The model should
- * read these before writing, not discover them by failing validation
- * eight times.
- */
-server.registerResource(
-    'field-limits',
-    'teamtrip://field-limits',
-    {
-        title: 'Package field limits',
-        description: 'Every limit a package field must satisfy before it can go on the website.',
-        mimeType: 'text/markdown',
-    },
-    async (uri) => ({
-        contents: [{ uri: uri.href, mimeType: 'text/markdown', text: FIELD_LIMITS }],
-    })
-);
+import { imageTools } from './tools/images.js';
+import { packageTools } from './tools/packages.js';
 
 const FIELD_LIMITS = `# Package field limits
 
@@ -116,6 +65,63 @@ the website once all of them are met, and the server decides that - not you.
 - Search result description: 120-160 chars. Defaults to the trimmed intro.
 - Search keywords: 0-10, stored comma-separated.
 `;
+
+const server = new McpServer(
+    { name: 'teamtrip', version: '0.1.0' },
+    {
+        instructions:
+            'Fills in TeamTrip dashboard forms. Packages are created as hidden drafts; ' +
+            'a person reviews and publishes them. Before writing a package, call ' +
+            'list_segments and list_event_types so you use real ids, and read the ' +
+            'teamtrip://field-limits resource so you write values that will validate.',
+    }
+);
+
+/**
+ * Tool results have to be content blocks. Returning a plain object would
+ * be dropped silently, so every tool goes through here: the value is
+ * serialised once, and a thrown error comes back as text the model can
+ * act on instead of killing the call.
+ */
+function register({ name, config: cfg, run, raw }) {
+    server.registerTool(name, cfg, async (args) => {
+        try {
+            const value = await run(args || {});
+            // A raw tool builds its own content - previews return pictures,
+            // which would be meaningless serialised as JSON.
+            if (raw) return value;
+            return {
+                content: [{ type: 'text', text: JSON.stringify(value, null, 2) }],
+            };
+        } catch (e) {
+            return {
+                isError: true,
+                content: [{ type: 'text', text: e.message || String(e) }],
+            };
+        }
+    });
+}
+
+for (const tool of [...readTools, ...imageTools, ...packageTools]) register(tool);
+
+/**
+ * The field limits, as a resource rather than a tool. The model should
+ * read these before writing, not discover them by failing validation
+ * eight times.
+ */
+server.registerResource(
+    'field-limits',
+    'teamtrip://field-limits',
+    {
+        title: 'Package field limits',
+        description: 'Every limit a package field must satisfy before it can go on the website.',
+        mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+        contents: [{ uri: uri.href, mimeType: 'text/markdown', text: FIELD_LIMITS }],
+    })
+);
+
 
 const problems = configProblems();
 if (problems.length) {

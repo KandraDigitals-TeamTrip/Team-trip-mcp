@@ -25,7 +25,7 @@ class ApiError extends Error {
     }
 }
 
-export async function api(method, route, { query, body } = {}) {
+export async function api(method, route, { query, body, form, envelope } = {}) {
     const url = new URL(config.apiUrl + route);
     for (const [k, v] of Object.entries(query || {})) {
         if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
@@ -37,10 +37,13 @@ export async function api(method, route, { query, body } = {}) {
             method,
             headers: {
                 'auth-token': config.token,
+                // FormData sets its own content-type with the multipart
+                // boundary; setting one here would corrupt the body.
                 ...(body ? { 'content-type': 'application/json' } : {}),
             },
-            body: body ? JSON.stringify(body) : undefined,
-            signal: AbortSignal.timeout(30_000),
+            body: form ? form : body ? JSON.stringify(body) : undefined,
+            // Uploads are slower than reads and go over the open internet.
+            signal: AbortSignal.timeout(form ? 180_000 : 30_000),
         });
     } catch (e) {
         throw new Error(`Could not reach ${config.apiUrl}: ${e.message}`);
@@ -60,9 +63,14 @@ export async function api(method, route, { query, body } = {}) {
     if (!res.ok) throw new ApiError(res.status, parsed, String(url));
 
     // Most routes answer { data: ... }; a few answer the object directly.
+    // Unwrapping loses anything sitting beside data - /packages returns
+    // missing_required there, which is the whole point of the call - so a
+    // caller that needs the envelope asks for it.
+    if (envelope) return parsed;
     return parsed && typeof parsed === 'object' && 'data' in parsed ? parsed.data : parsed;
 }
 
 export const get = (route, query) => api('GET', route, { query });
-export const post = (route, body) => api('POST', route, { body });
-export const put = (route, body) => api('PUT', route, { body });
+export const post = (route, body, opts) => api('POST', route, { body, ...opts });
+export const put = (route, body, opts) => api('PUT', route, { body, ...opts });
+export const postForm = (route, form) => api('POST', route, { form });

@@ -33,7 +33,10 @@ console.log('  ok    handshake');
 
 const { tools } = await client.listTools();
 const names = tools.map((t) => t.name).sort();
-check('tools listed', names.length === 4, names.join(', '));
+// Named rather than counted: this suite is about the read path, and a
+// count would fail every time an unrelated tool is added.
+const wanted = ['whoami', 'list_segments', 'list_event_types', 'item_suggestions'];
+check('the read tools are offered', wanted.every((w) => names.includes(w)), names.join(', '));
 check('every tool has a description', tools.every((t) => (t.description || '').length > 20));
 
 const call = async (name, args) => {
