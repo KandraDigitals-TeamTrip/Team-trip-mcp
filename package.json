@@ -1,0 +1,24 @@
+{
+  "name": "@teamtrip/mcp",
+  "version": "0.1.0",
+  "description": "MCP server for filling in TeamTrip dashboard forms from local images and prompts.",
+  "type": "module",
+  "bin": {
+    "teamtrip-mcp": "src/index.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js && node src/config.js --selftest",
+    "test": "node test/sandbox.mjs && node test/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.25.0"
+  }
+}
