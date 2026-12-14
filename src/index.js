@@ -45,6 +45,9 @@ the website once all of them are met, and the server decides that - not you.
 ## Inclusions
 - 1-60 item lines, in 1-8 groups. Group name <= 30 chars.
 - Each line needs an item name (<= 60 chars), a quantity (1-9,999) and a unit.
+- The unit must be one of: nos, sq ft, ft, sets, hours, days, persons. Nothing
+  else is accepted - there is no unit for nights, rooms or sessions. Count
+  nights as days, and a one-off as 1 nos.
 - Spec <= 40 chars. Icon and photo optional, photo is 1:1.
 - Use \`item_suggestions\` so wording and units match existing packages.
 

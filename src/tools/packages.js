@@ -25,11 +25,26 @@ import { get, post, put } from '../api.js';
  * that gallery is a list of urls, that ids are ids. Those are the
  * mistakes a model actually makes.
  */
+/**
+ * The units a line may be counted in.
+ *
+ * This is an enum on the server, so anything else is refused at save with
+ * a Mongoose validation error. Spelling it out here means the model is
+ * held to the list when it writes the call, rather than finding out after
+ * the images have already been uploaded.
+ */
+export const UNITS = ['nos', 'sq ft', 'ft', 'sets', 'hours', 'days', 'persons'];
+
 const inclusion = z.object({
     group: z.string().optional().describe('Group heading, e.g. "Sound". Lines with the same group sit together.'),
     item: z.string().describe('What it is, e.g. "Line array".'),
     quantity: z.number().int().min(1).max(9999),
-    unit: z.string().describe('How it is counted, e.g. "nos", "sets".'),
+    unit: z.enum(UNITS).describe(
+        `How it is counted. Only these: ${UNITS.join(', ')}. ` +
+        'There is no unit for nights or sessions - count nights as days, ' +
+        'and a one-off as 1 nos.'
+    ),
+    is_addon: z.boolean().optional().describe('Offered alongside the package rather than included in it.'),
     spec: z.string().optional().describe('A short detail, e.g. "12-inch".'),
     icon: z.string().optional(),
     photo: z.string().optional().describe('A url from upload_image with slot line_photo.'),
@@ -132,6 +147,9 @@ export const packageTools = [
             lines.forEach((l, i) => {
                 if (len(l.item) > 60) issues.push(`inclusion ${i + 1}: item over 60 characters`);
                 if (l.spec && len(l.spec) > 40) issues.push(`inclusion ${i + 1}: spec over 40 characters`);
+                if (l.unit && !UNITS.includes(l.unit)) {
+                    issues.push(`inclusion ${i + 1}: "${l.unit}" is not a unit. One of: ${UNITS.join(', ')}`);
+                }
             });
 
             const figs = draft.key_figures || [];

@@ -1,3 +1,7 @@
 node_modules/
 .env
 *.log
+
+# every local env variant, not just .env
+.env.*
+!.env.example
