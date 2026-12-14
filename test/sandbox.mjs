@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resolveInRoots } from '../src/config.js';
+import { resolveInRoots, isForbidden } from '../src/config.js';
 
 let failures = 0;
 const check = (label, ok, detail = '') => {
@@ -54,7 +54,19 @@ refuses('.. traversal out of the root is refused', path.join(root, '..', 'secret
 refuses('a symlink pointing outside is refused', escape, roots);
 refuses('a sibling sharing the root name prefix is refused', siblingFile, roots);
 refuses('a file that does not exist is refused', path.join(root, 'nope.jpg'), roots);
-refuses('nothing resolves when no roots are configured', inside, []);
+// With no roots set, any folder is readable on purpose - that is what
+// "point it at any folder" means. The denylist is what still holds.
+check('with no roots configured, an ordinary folder resolves',
+    resolveInRoots(inside, []) === fs.realpathSync(inside));
+
+const home = os.homedir();
+for (const secret of ['.ssh/id_rsa', '.aws/credentials', 'Library/Keychains/login.keychain']) {
+    const full = path.join(home, secret);
+    check(`never reads ~/${secret}`, isForbidden(full));
+}
+check('a dotfile folder anywhere is off limits',
+    isForbidden('/Users/x/projects/.config/thing.png'));
+check('an ordinary photo folder is not', !isForbidden('/Users/x/Pictures/shoot/a.jpg'));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(failures ? `\n  ${failures} failure(s)` : '\n  all checks passed');

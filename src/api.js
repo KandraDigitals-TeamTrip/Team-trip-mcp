@@ -36,7 +36,8 @@ export async function api(method, route, { query, body, form, envelope } = {}) {
         res = await fetch(url, {
             method,
             headers: {
-                'auth-token': config.token,
+                // A key when there is one, the older session token otherwise.
+                ...(config.apiKey ? { 'x-api-key': config.apiKey } : { 'auth-token': config.token }),
                 // FormData sets its own content-type with the multipart
                 // boundary; setting one here would corrupt the body.
                 ...(body ? { 'content-type': 'application/json' } : {}),
@@ -58,7 +59,9 @@ export async function api(method, route, { query, body, form, envelope } = {}) {
     }
 
     if (res.status === 401) {
-        throw new ApiError(401, { error: 'The token was rejected. Check TEAMTRIP_TOKEN.' }, String(url));
+        throw new ApiError(401, { error: config.apiKey
+            ? 'That API key was rejected. It may have been revoked - make a new one in the dashboard under AI Assistant.'
+            : 'The token was rejected. Check TEAMTRIP_TOKEN.' }, String(url));
     }
     if (!res.ok) throw new ApiError(res.status, parsed, String(url));
 

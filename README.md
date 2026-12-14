@@ -19,65 +19,66 @@ makes that call in the dashboard.
 
 ## Setup
 
-```sh
-npm install
-cp .env.example .env
-```
+In the dashboard, open **AI Assistant** in the sidebar, name the machine, and
+hit **Create key**. The page shows the key once and gives you the exact config
+block with the key already in it. Copy that into your assistant and restart it.
 
-Then fill in `.env`:
+That is the whole setup. Nothing to install and no files to edit — `npx`
+fetches the server the first time your assistant starts it.
 
-| setting | what it is |
-| --- | --- |
-| `TEAMTRIP_API_URL` | the API the dashboard uses |
-| `TEAMTRIP_TOKEN` | **your own** dashboard token — see below |
-| `TEAMTRIP_IMAGE_ROOTS` | `:`-separated folders it may read images from |
+### Settings
 
-### The token
+| setting | required | what it is |
+| --- | --- | --- |
+| `TEAMTRIP_API_KEY` | yes | from the dashboard's AI Assistant page |
+| `TEAMTRIP_API_URL` | no | defaults to the live API |
+| `TEAMTRIP_IMAGE_ROOTS` | no | `:`-separated folders to pin reading to |
 
-Use your own account's token, not a shared one. Every upload and every draft
-is logged against whoever it belongs to, so a shared token would make the
-User log useless and leave you no way to cut off one machine.
+### About the key
 
-Sign in to the dashboard, then in the browser console:
+It belongs to you. Everything it does is logged against your account, so
+whoever created the draft is visible in User logs. Revoke it from the same
+page and whatever is holding it stops working immediately — no one else is
+affected, which was not true of the session token this replaces.
 
-```js
-sessionStorage.getItem('auth-token')
-```
+### About the folders
 
-These tokens **do not expire**. That makes setup easy and a leak permanent —
-the only way to invalidate one is to rotate `Secret_Key` on the server, which
-signs everybody out. Treat `.env` accordingly; it is gitignored.
+Left unset, the server will read whatever folder is named in a request. That
+is usually what you want on your own machine: point your assistant at any
+shoot folder and it works.
 
-### The image roots
-
-This is the server's sandbox, not a convenience setting. It runs with your
-credentials and can push what it reads to a public CDN, so it will only ever
-read inside the folders you list here — `..`, symlinks out, and sibling
-folders with similar names are all refused.
-
-Keep it to folders that actually hold shoot photos. Pointing it at your home
-directory would let a vague prompt reach a Downloads folder or a messaging
-app's media cache and publish what it finds.
+It will never read somewhere secrets live — `~/.ssh`, `~/.aws`, keychains,
+browser profiles, or any dotfile folder — regardless. But with no roots set
+the protection stops there, so on a shared or company laptop set
+`TEAMTRIP_IMAGE_ROOTS` to the folders that actually hold photos. This server
+can put what it reads on a public CDN, which is the reason to care.
 
 ## Connecting it
 
-In your client's MCP config:
+Paste what the dashboard gives you:
 
 ```json
 {
   "mcpServers": {
     "teamtrip": {
-      "command": "node",
-      "args": ["/path/to/Team-trip-mcp/src/index.js"],
-      "env": {
-        "TEAMTRIP_API_URL": "https://api.example.com",
-        "TEAMTRIP_TOKEN": "...",
-        "TEAMTRIP_IMAGE_ROOTS": "/Users/you/Pictures/TeamTrip"
-      }
+      "command": "npx",
+      "args": ["-y", "@teamtrip/mcp"],
+      "env": { "TEAMTRIP_API_KEY": "tt_live_..." }
     }
   }
 }
 ```
+
+Where it goes:
+
+- **Claude Desktop** — Settings → Developer → Edit Config
+- **Claude Code** — `claude mcp add teamtrip --env TEAMTRIP_API_KEY=... -- npx -y @teamtrip/mcp`
+- **ChatGPT desktop** — Settings → MCP servers, as a local (stdio) server
+
+ChatGPT on the **web** cannot be used. It only reaches servers over the
+internet, and this one has to run on the machine the photos are on. The
+desktop app can run local servers, but that path is newer and less tested
+than Claude's.
 
 ## Tools
 

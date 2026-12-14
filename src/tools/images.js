@@ -13,7 +13,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 
-import { config, resolveInRoots } from '../config.js';
+import { config, resolveInRoots, isForbidden } from '../config.js';
 import { SLOTS, slotNames, fitToSlot, previewOf, probe } from '../slots.js';
 import { api } from '../api.js';
 
@@ -43,6 +43,14 @@ export const imageTools = [
             inputSchema: {},
         },
         async run() {
+            if (!config.imageRoots.length) {
+                return {
+                    roots: [],
+                    note: 'No folders are pinned down, so any folder can be read - '
+                        + 'ask the person which one holds the photos and pass its full '
+                        + 'path to list_local_images.',
+                };
+            }
             const out = [];
             for (const root of config.imageRoots) {
                 const shoots = [];
@@ -75,6 +83,7 @@ export const imageTools = [
             try {
                 dir = resolveInRoots(folder);
             } catch (e) {
+                if (!config.imageRoots.length) throw e;   // nothing to look under
                 const tried = config.imageRoots.map((r) => path.join(r, folder));
                 dir = tried.find((t) => {
                     try { resolveInRoots(t); return true; } catch { return false; }

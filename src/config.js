@@ -31,18 +31,51 @@ function readRoots(raw) {
         });
 }
 
+/**
+ * Folders never read, whatever a prompt asks for.
+ *
+ * With no image roots configured the server will read a folder anyone
+ * names, which is what "point it at any folder" means. These stay out of
+ * reach regardless: nothing in them is a shoot photo, and this server can
+ * put what it reads on a public CDN.
+ */
+const NEVER = [
+    '.ssh', '.aws', '.gnupg', '.config/gcloud', '.kube', '.docker',
+    '.password-store', '.mozilla', '.netrc',
+    'Library/Keychains', 'Library/Application Support/Google/Chrome',
+    'Library/Application Support/Firefox', 'Library/Messages',
+    'Library/Containers', 'Library/Group Containers',
+];
+
 export const config = {
-    apiUrl: String(process.env.TEAMTRIP_API_URL || '').replace(/\/+$/, ''),
+    // Baked in so a machine only has to be given a key.
+    apiUrl: String(process.env.TEAMTRIP_API_URL || 'https://apis.teamtrip.co.in').replace(/\/+$/, ''),
+    // An API key from the dashboard. TEAMTRIP_TOKEN is the older session
+    // token and still works, so existing setups do not break.
+    apiKey: process.env.TEAMTRIP_API_KEY || '',
     token: process.env.TEAMTRIP_TOKEN || '',
     imageRoots: readRoots(process.env.TEAMTRIP_IMAGE_ROOTS),
 };
+
+/** True when a path sits inside somewhere nothing should ever be read from. */
+export function isForbidden(real) {
+    const home = os.homedir();
+    return NEVER.some((frag) => {
+        const full = path.join(home, frag);
+        return real === full || real.startsWith(full + path.sep);
+    // A dotfile directory anywhere is also off limits: config and secrets
+    // live in them, shoot photos do not.
+    }) || real.split(path.sep).some((seg) => seg.startsWith('.') && seg.length > 1);
+}
 
 /** Problems worth refusing to start over, as a list of sentences. */
 export function configProblems(c = config) {
     const out = [];
     if (!c.apiUrl) out.push('TEAMTRIP_API_URL is not set.');
     else if (!/^https?:\/\//.test(c.apiUrl)) out.push(`TEAMTRIP_API_URL is not a URL: ${c.apiUrl}`);
-    if (!c.token) out.push('TEAMTRIP_TOKEN is not set.');
+    if (!c.apiKey && !c.token) {
+        out.push('TEAMTRIP_API_KEY is not set. Create one in the dashboard under AI Assistant.');
+    }
     for (const r of c.imageRoots) {
         if (!fs.existsSync(r)) out.push(`Image root does not exist: ${r}`);
         else if (!fs.statSync(r).isDirectory()) out.push(`Image root is not a folder: ${r}`);
@@ -58,9 +91,6 @@ export function configProblems(c = config) {
  * neither '..' nor a symlink out of the root gets through.
  */
 export function resolveInRoots(p, roots = config.imageRoots) {
-    if (!roots.length) {
-        throw new Error('No image roots are configured, so no files can be read. Set TEAMTRIP_IMAGE_ROOTS.');
-    }
     const abs = path.resolve(expand(String(p || '')));
     let real;
     try {
@@ -68,6 +98,14 @@ export function resolveInRoots(p, roots = config.imageRoots) {
     } catch {
         throw new Error(`No such file or folder: ${abs}`);
     }
+    if (isForbidden(real)) {
+        throw new Error(`${real} is somewhere this server will not read from.`);
+    }
+
+    // With no roots configured any folder is fair game, which is the point
+    // of leaving it unset. Set TEAMTRIP_IMAGE_ROOTS to pin it down.
+    if (!roots.length) return real;
+
     const ok = roots.some((root) => real === root || real.startsWith(root + path.sep));
     if (!ok) {
         throw new Error(
