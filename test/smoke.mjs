@@ -57,11 +57,21 @@ check('segments carry an id and a name',
 const types = await call('list_event_types');
 check('list_event_types returns rows', types.length > 0, `${types.length} types`);
 
-const sugg = await call('item_suggestions', { q: 'light' });
-check('item_suggestions finds real items', sugg.length > 0, `${sugg.length} matches`);
-check('suggestions carry the item and its unit',
-    sugg.every((s) => s.item && s.unit),
-    sugg.slice(0, 2).map((s) => `${s.item} (${s.unit})`).join(', '));
+// Driven from whatever this API actually holds: asserting a fixed search
+// term passes against one database and fails against the next, which says
+// nothing about the tool.
+const anyPackage = (await call('list_packages', { limit: 1 }))[0];
+if (anyPackage) {
+    const line = (await call('get_package', { id: anyPackage.id })).inclusions?.[0];
+    const term = line?.item?.split(/\s+/)[0];
+    if (term) {
+        const sugg = await call('item_suggestions', { q: term });
+        check('item_suggestions finds an item that exists', sugg.length > 0, `"${term}" -> ${sugg.length}`);
+        check('suggestions carry the item and its unit', sugg.every((s) => s.item && s.unit));
+    }
+} else {
+    console.log('  skip  item_suggestions - no packages on this API yet');
+}
 const empty = await call('item_suggestions', { q: 'zzzzqqq' });
 check('item_suggestions is empty for nonsense', empty.length === 0);
 
