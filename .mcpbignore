@@ -1,0 +1,13 @@
+# Never ship credentials or local state
+.env
+.env.*
+!.env.example
+
+# Tests and their fixtures are for development, not for the bundle
+test/
+*.log
+.git/
+.github/
+
+# The bundler itself
+node_modules/@anthropic-ai/mcpb/
