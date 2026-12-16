@@ -5,3 +5,6 @@ node_modules/
 # every local env variant, not just .env
 .env.*
 !.env.example
+
+# Built extension bundles - they go to GitHub Releases, not the repo.
+*.mcpb
