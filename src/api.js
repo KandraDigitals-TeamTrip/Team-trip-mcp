@@ -9,7 +9,7 @@
 
 import { config } from './config.js';
 
-class ApiError extends Error {
+export class ApiError extends Error {
     constructor(status, body, url) {
         // Surface the server's own wording. It is written for a person and
         // says things like which field is missing, which is exactly what
@@ -76,4 +76,5 @@ export async function api(method, route, { query, body, form, envelope } = {}) {
 export const get = (route, query) => api('GET', route, { query });
 export const post = (route, body, opts) => api('POST', route, { body, ...opts });
 export const put = (route, body, opts) => api('PUT', route, { body, ...opts });
+export const patch = (route, body, opts) => api('PATCH', route, { body, ...opts });
 export const postForm = (route, form) => api('POST', route, { form });

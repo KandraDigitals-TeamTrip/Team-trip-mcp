@@ -21,6 +21,41 @@ import { readTools } from './tools/read.js';
 import { imageTools } from './tools/images.js';
 import { packageTools } from './tools/packages.js';
 import { propertyTools } from './tools/properties.js';
+import { outingTools } from './tools/outing.js';
+import { blogTools } from './tools/blog.js';
+
+const PAGE_FIELDS = `# Outing destinations and blog articles
+
+Both were live-on-save until recently - they had no hidden state at all. They
+have one now and every public read filters on it, which is what makes the
+draft tools safe. Neither endpoint validates anything, so \`validate_outing_page\`
+and \`validate_article\` are the only checks there are.
+
+## Outing destinations (/outing)
+- banner_section.heading is the name. page_slug is REQUIRED and unique -
+  nothing generates one, and a duplicate fails the save outright.
+- An image or a gallery, slot \`outing_banner\`. Food and activity tiles use
+  slot \`outing_tile\`.
+- country, state, city: ids from \`list_locations\`, and all three must agree.
+  Creating one files it under the city.
+- property_list_available: ids from \`list_properties\`.
+- rating is out of 5.
+
+## Blog articles (/blogs)
+- title, slug, body, smalldesc, banner_images. slug is unique and required.
+- author from \`list_blog_authors\`, category from \`list_blog_categories\`. Both
+  matter: the dashboard lists articles by category, so one filed under neither
+  is hard to find again. Creating one credits the author and adds to both lists.
+- banner_images is one image, slot \`blog_banner\`. It is the card picture, the
+  home feature and the link preview.
+
+## The part that needs saying out loud
+An article is prose. A model writing about a venue it has never visited
+produces something fluent and plausible that may be wholly invented, and
+nothing downstream catches it. Draft it, then say plainly that the body is
+unverified and needs reading by someone who knows the subject. Do not describe
+a draft as ready.
+`;
 
 const PROPERTY_FIELDS = `# Property fields
 
@@ -148,7 +183,7 @@ function register({ name, config: cfg, run, raw }) {
     });
 }
 
-for (const tool of [...readTools, ...imageTools, ...packageTools, ...propertyTools]) register(tool);
+for (const tool of [...readTools, ...imageTools, ...packageTools, ...propertyTools, ...outingTools, ...blogTools]) register(tool);
 
 /**
  * The field limits, as a resource rather than a tool. The model should
@@ -179,6 +214,20 @@ server.registerResource(
     },
     async (uri) => ({
         contents: [{ uri: uri.href, mimeType: 'text/markdown', text: PROPERTY_FIELDS }],
+    })
+);
+
+
+server.registerResource(
+    'page-fields',
+    'teamtrip://page-fields',
+    {
+        title: 'Outing and blog fields',
+        description: 'What an outing destination and a blog article need, and which ids come from where.',
+        mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+        contents: [{ uri: uri.href, mimeType: 'text/markdown', text: PAGE_FIELDS }],
     })
 );
 

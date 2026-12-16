@@ -10,7 +10,8 @@
 import http from 'node:http';
 
 export function startStub() {
-    const seen = { uploads: [], creates: [], updates: [], propertyCreates: [], propertyUpdates: [] };
+    const seen = { uploads: [], creates: [], updates: [], propertyCreates: [], propertyUpdates: [],
+        outingCreates: [], outingUpdates: [], articleCreates: [], articleUpdates: [] };
 
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
@@ -66,6 +67,47 @@ export function startStub() {
             const body = JSON.parse(await text(req));
             seen.updates.push(body);
             return send(200, { data: { _id: url.pathname.split('/').pop(), ...body, is_hidden: true }, missing_required: [] });
+        }
+
+        /* ---- outing ---- */
+        if (req.method === 'POST' && url.pathname === '/outing') {
+            const body = JSON.parse(await text(req));
+            seen.outingCreates.push(body);
+            return send(200, { data: { _id: '4'.repeat(24), ...body } });
+        }
+        if (req.method === 'PUT' && url.pathname.startsWith('/outing/')) {
+            const body = JSON.parse(await text(req));
+            seen.outingUpdates.push(body);
+            return send(200, { data: { _id: url.pathname.split('/').pop(), ...body } });
+        }
+
+        /* ---- blog ---- */
+        if (req.method === 'GET' && url.pathname === '/blog-author') {
+            return send(200, { data: [{ _id: '7'.repeat(24), name: 'A Writer', designation: 'Editor', blogs: [1, 2] }] });
+        }
+        if (req.method === 'GET' && url.pathname === '/blog-category') {
+            return send(200, { data: [{ _id: '8'.repeat(24), name: 'Guides', title: 'Guides', blogs: [1] }] });
+        }
+        if (req.method === 'GET' && url.pathname === '/blog-category/get-blogs') {
+            return send(200, { blogs: [{ _id: '6'.repeat(24), title: 'Taken', slug: 'taken-slug', is_hidden: false }] });
+        }
+        if (req.method === 'GET' && url.pathname.startsWith('/blogs/')) {
+            const slug = url.pathname.split('/').pop();
+            if (slug === 'taken-slug') {
+                return send(200, { data: { _id: '6'.repeat(24), title: 'Taken', slug, is_hidden: false } });
+            }
+            return send(404, { success: false, message: 'Article not found' });
+        }
+        if (req.method === 'POST' && url.pathname === '/blogs') {
+            const body = JSON.parse(await text(req));
+            seen.articleCreates.push(body);
+            // The real endpoint answers with a message and no document.
+            return send(200, { message: 'Created Succesfully', success: true });
+        }
+        if (req.method === 'PATCH' && url.pathname.startsWith('/blogs/')) {
+            const body = JSON.parse(await text(req));
+            seen.articleUpdates.push(body);
+            return send(200, { data: { _id: url.pathname.split('/').pop(), ...body } });
         }
 
         /* ---- properties ---- */

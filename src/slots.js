@@ -25,6 +25,18 @@ export const SLOTS = {
     property_card: { w: 1000, h: 900, maxKB: 400, label: '10:9 property listing card' },
     property_banner: { w: 1200, h: 1000, maxKB: 500, label: '6:5 property banner gallery' },
     property_suitable: { w: 800, h: 400, maxKB: 250, label: '2:1 suitable-for tile' },
+
+    // Outing destination pages. The banner is a full-bleed strip (h-80 on
+    // phones, auto above that); the food and activity tiles are object-cover
+    // in a grid column, h-56 to h-72. Rendered unoptimized, like the stays
+    // pages, so these budgets are the only limit on page weight.
+    outing_banner: { w: 1600, h: 900, maxKB: 600, label: '16:9 outing banner strip' },
+    outing_tile: { w: 800, h: 600, maxKB: 300, label: '4:3 food or activity tile' },
+
+    // One image per article, used three ways: the card on the blog index
+    // (md:h-72, full column width), the home-page feature, and og:image for
+    // link previews. 16:9 crops acceptably for all three.
+    blog_banner: { w: 1200, h: 675, maxKB: 400, label: '16:9 article banner' },
 };
 
 export const slotNames = Object.keys(SLOTS);
