@@ -47,7 +47,9 @@ const call = async (name, args) => {
 };
 
 const { tools } = await client.listTools();
-check('all tools registered', tools.length === 13, `${tools.length}: ${tools.map(t => t.name).join(', ')}`);
+// A count rather than a list: a new tool should make someone look at this
+// line and decide, not slip in unnoticed.
+check('all tools registered', tools.length === 22, `${tools.length}: ${tools.map(t => t.name).join(', ')}`);
 
 /* ---- finding images ---- */
 const folders = await call('list_image_folders');

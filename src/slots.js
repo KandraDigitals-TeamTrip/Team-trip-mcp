@@ -15,6 +15,16 @@ export const SLOTS = {
     thumbnail: { w: 1200, h: 900, maxKB: 500, label: '4:3 card thumbnail' },
     gallery: { w: 1600, h: 1067, maxKB: 800, label: '3:2 banner gallery' },
     line_photo: { w: 800, h: 800, maxKB: 300, label: '1:1 inclusion line photo' },
+
+    // Property slots. The sizes come from the Tailwind classes the stays
+    // pages actually render at, doubled for retina: the listing card is
+    // w-80 h-72, the banner strip w-96 h-80, the suitable-for tiles h-52
+    // across a grid cell. Those images are rendered <Image unoptimized>, so
+    // nothing resizes them after upload and the budgets here are the only
+    // thing keeping the pages from serving multi-megabyte originals.
+    property_card: { w: 1000, h: 900, maxKB: 400, label: '10:9 property listing card' },
+    property_banner: { w: 1200, h: 1000, maxKB: 500, label: '6:5 property banner gallery' },
+    property_suitable: { w: 800, h: 400, maxKB: 250, label: '2:1 suitable-for tile' },
 };
 
 export const slotNames = Object.keys(SLOTS);

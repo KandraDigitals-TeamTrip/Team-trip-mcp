@@ -10,7 +10,7 @@
 import http from 'node:http';
 
 export function startStub() {
-    const seen = { uploads: [], creates: [], updates: [] };
+    const seen = { uploads: [], creates: [], updates: [], propertyCreates: [], propertyUpdates: [] };
 
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
@@ -66,6 +66,55 @@ export function startStub() {
             const body = JSON.parse(await text(req));
             seen.updates.push(body);
             return send(200, { data: { _id: url.pathname.split('/').pop(), ...body, is_hidden: true }, missing_required: [] });
+        }
+
+        /* ---- properties ---- */
+        if (req.method === 'GET' && url.pathname === '/properties-types') {
+            return send(200, [
+                { _id: 'a'.repeat(24), name: 'Hotel', property_list: [{ _id: 'x', deep: 'nested' }] },
+                { _id: 'b'.repeat(24), name: 'Resort', property_list: [] },
+            ]);
+        }
+        if (req.method === 'GET' && url.pathname === '/amenities/get-types') {
+            return send(200, ['Free Parking', 'Swimming Pool', 'Wi-Fi']);
+        }
+        if (req.method === 'GET' && url.pathname === '/location/countries') {
+            return send(200, {
+                success: true,
+                countries: [{
+                    _id: 'c'.repeat(24),
+                    name: 'India',
+                    states: [{
+                        _id: 'd'.repeat(24),
+                        name: 'Karnataka',
+                        cities: [{ _id: 'e'.repeat(24), name: 'Bangalore' }],
+                    }, {
+                        _id: 'f'.repeat(24),
+                        name: 'Goa',
+                        cities: [],
+                    }],
+                }],
+            });
+        }
+        if (req.method === 'GET' && url.pathname === '/outing') {
+            return send(200, [
+                { _id: '1'.repeat(24), banner_section: { heading: 'Coorg' }, page_slug: 'coorg', is_hidden: false },
+            ]);
+        }
+        if (req.method === 'GET' && url.pathname === '/properties') {
+            return send(200, [
+                { _id: '2'.repeat(24), banner_section: { heading: 'A Stay' }, page_slug: 'a-stay', is_hidden: false },
+            ]);
+        }
+        if (req.method === 'POST' && url.pathname === '/properties') {
+            const body = JSON.parse(await text(req));
+            seen.propertyCreates.push(body);
+            return send(200, { data: { _id: '3'.repeat(24), ...body } });
+        }
+        if (req.method === 'PUT' && url.pathname.startsWith('/properties/')) {
+            const body = JSON.parse(await text(req));
+            seen.propertyUpdates.push(body);
+            return send(200, { data: { _id: url.pathname.split('/').pop(), ...body } });
         }
 
         send(404, { error: `no stub route for ${req.method} ${url.pathname}` });

@@ -20,6 +20,49 @@ import { config, configProblems } from './config.js';
 import { readTools } from './tools/read.js';
 import { imageTools } from './tools/images.js';
 import { packageTools } from './tools/packages.js';
+import { propertyTools } from './tools/properties.js';
+
+const PROPERTY_FIELDS = `# Property fields
+
+A property is a page under /stays. Unlike a package, the server checks none of
+this - \`validate_property\` is the only thing standing between a draft and a
+broken page, so run it first.
+
+## What a page needs to render at all
+- banner_section.heading: the property name. The H1 and the listing title.
+- image: the listing card picture, slot \`property_card\`. Without it the card
+  on /stays shows a placeholder.
+- banner_section.gallery: the banner strip, slot \`property_banner\`. Empty and
+  the page opens with no photographs.
+
+## References - ids, never names
+Creating a property also files it under each of these, so a wrong id puts it
+in the wrong list rather than failing:
+- property_type: an id from \`list_property_types\`.
+- country, state, city: ids from \`list_locations\`. All three must agree with
+  each other - a city id from a different state is filed under the wrong city.
+- outing_page: an id from \`list_outing_pages\`. Optional.
+- amenities_list: exact strings from \`list_amenities\`. An invented name does
+  not fail, it renders as a blank row.
+
+## Images
+- property_card (10:9), property_banner (6:5), property_suitable (2:1).
+- These pages render images unoptimized, so nothing resizes them after upload.
+  Whatever is uploaded is what every visitor downloads.
+
+## The rest
+- page_slug: lowercase, numbers and hyphens. Left out, one is made from the
+  heading.
+- suitable_for_list: each tile needs a title; image is slot
+  \`property_suitable\`.
+- about_section.description, faqs_list, meta_* are all optional.
+
+## What cannot be done here
+Publishing. \`create_property_draft\` always creates hidden, and
+\`update_property\` cannot change that. A person switches On website on in the
+dashboard. Note that editing a property already on the website takes effect
+straight away - there is no draft step for an update.
+`;
 
 const FIELD_LIMITS = `# Package field limits
 
@@ -105,7 +148,7 @@ function register({ name, config: cfg, run, raw }) {
     });
 }
 
-for (const tool of [...readTools, ...imageTools, ...packageTools]) register(tool);
+for (const tool of [...readTools, ...imageTools, ...packageTools, ...propertyTools]) register(tool);
 
 /**
  * The field limits, as a resource rather than a tool. The model should
@@ -122,6 +165,20 @@ server.registerResource(
     },
     async (uri) => ({
         contents: [{ uri: uri.href, mimeType: 'text/markdown', text: FIELD_LIMITS }],
+    })
+);
+
+
+server.registerResource(
+    'property-fields',
+    'teamtrip://property-fields',
+    {
+        title: 'Property fields',
+        description: 'What a property page needs, and which ids must come from which lookup.',
+        mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+        contents: [{ uri: uri.href, mimeType: 'text/markdown', text: PROPERTY_FIELDS }],
     })
 );
 

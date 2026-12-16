@@ -152,10 +152,10 @@ export const imageTools = [
     {
         name: 'upload_image',
         config: {
-            title: 'Upload an image for a package slot',
+            title: 'Upload an image for a page slot',
             description:
-                'Crops and compresses a local image to the shape a package slot needs, ' +
-                'uploads it, and returns the URL to put in the package. ' +
+                'Crops and compresses a local image to the shape a slot needs, ' +
+                'uploads it, and returns the URL to put in the package or property. ' +
                 `Slots: ${Object.entries(SLOTS).map(([k, v]) => `${k} (${v.label})`).join(', ')}. ` +
                 'The alt text is required and should describe what is actually in the ' +
                 'photo - write it from the preview you looked at.',
