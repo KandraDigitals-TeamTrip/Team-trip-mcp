@@ -97,9 +97,63 @@ than Claude's.
 | `update_package` | changes fields on one |
 | `get_package` / `list_packages` | read what exists |
 
-Plus `teamtrip://field-limits` as a resource — every limit a package field
-must satisfy, so the model reads the rules rather than discovering them by
-failing validation repeatedly.
+### Properties — the pages under `/stays`
+
+| tool | what it does |
+| --- | --- |
+| `list_property_types` | the types, with ids |
+| `list_amenities` | the amenity names a property may use |
+| `list_locations` | every city, with its city, state and country ids |
+| `list_outing_pages` | the destinations a property can be filed under |
+| `validate_property` | checks a draft and every id against the real lists |
+| `create_property_draft` | creates a property, always hidden |
+| `update_property` | changes fields on one |
+| `get_property` / `list_properties` | read what exists |
+
+### Outing destinations — the pages under `/outing`
+
+| tool | what it does |
+| --- | --- |
+| `validate_outing_page` | checks a draft, the ids, and that the slug is free |
+| `create_outing_draft` | creates a destination, always hidden |
+| `update_outing_page` | changes fields on one |
+| `get_outing_page` | read one |
+
+### Blog articles
+
+| tool | what it does |
+| --- | --- |
+| `list_blog_authors` | who an article can be credited to, with ids |
+| `list_blog_categories` | what it can be filed under, with ids |
+| `list_articles` | existing articles, for house style and free slugs |
+| `validate_article` | checks a draft, the author and category ids, the slug |
+| `create_article_draft` | creates an article, always hidden |
+| `update_article` | changes fields on one |
+| `get_article` | read one by slug |
+
+Three resources carry the rules, so the model reads them rather than
+discovering them by failing validation repeatedly:
+`teamtrip://field-limits` for packages, `teamtrip://property-fields`, and
+`teamtrip://page-fields` for outing destinations and articles.
+
+### What the newer tools guard against
+
+Packages are validated by the server, so those tools can hand its verdict
+back. Properties, outing destinations and articles are not — `POST` stores
+whatever it is given — so the `validate_*` tools are the only checks that
+exist for them, and three things are worth knowing:
+
+- **Ids, not names.** Creating a property or a destination also writes it into
+  the lists it belongs to, including one nested inside the location document.
+  A wrong city id does not mislabel the page, it files it under the wrong
+  city. Hence a lookup tool for every reference, and a check that country,
+  state and city agree with each other.
+- **Slugs are unique and nothing generates them.** For outing pages and
+  articles a duplicate fails the save outright rather than landing as a draft,
+  so both validators check the slug is free first.
+- **An article is prose.** A model writing about a venue it has never visited
+  produces fluent invention, and nothing downstream catches it.
+  `create_article_draft` returns that warning with every draft.
 
 ### Image slots
 
@@ -111,6 +165,12 @@ to crop at display time:
 | `thumbnail` | 1200×900, 4:3 | 500 KB |
 | `gallery` | 1600×1067, 3:2 | 800 KB |
 | `line_photo` | 800×800, 1:1 | 300 KB |
+| `property_card` | 1000×900, 10:9 | 400 KB |
+| `property_banner` | 1200×1000, 6:5 | 500 KB |
+| `property_suitable` | 800×400, 2:1 | 250 KB |
+| `outing_banner` | 1600×900, 16:9 | 600 KB |
+| `outing_tile` | 800×600, 4:3 | 300 KB |
+| `blog_banner` | 1200×675, 16:9 | 400 KB |
 
 Everything is converted to WebP and compressed down in steps until it fits its
 budget. Crops default to the centre; pass `position` for `top`, `attention` and

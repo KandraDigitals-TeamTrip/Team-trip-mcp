@@ -1,6 +1,6 @@
 {
   "name": "@teamtrip/mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Draft TeamTrip packages from a folder of photos, through an AI assistant.",
   "type": "module",
   "bin": {
@@ -14,7 +14,7 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "check": "node --check src/index.js && node src/config.js --selftest",
+    "check": "node --check src/index.js && node src/config.js --selftest && node scripts/check-version.mjs",
     "test": "node test/sandbox.mjs && node test/full.mjs && node test/properties.mjs && node test/outing-blog.mjs && node test/smoke.mjs"
   },
   "dependencies": {

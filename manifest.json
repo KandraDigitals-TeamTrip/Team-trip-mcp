@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "teamtrip",
   "display_name": "TeamTrip",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Draft TeamTrip packages from a folder of photos.",
   "long_description": "Point this at a folder of shoot photos and ask for a package. It looks at previews to choose the shots, crops each one to the shape its slot needs, uploads them, and writes a draft in the dashboard.\n\nIt can only ever create drafts. Nothing it writes goes on the website until someone switches it on in the dashboard.",
   "author": {
