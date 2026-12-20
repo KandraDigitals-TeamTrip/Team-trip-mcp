@@ -11,7 +11,8 @@ import http from 'node:http';
 
 export function startStub() {
     const seen = { uploads: [], creates: [], updates: [], propertyCreates: [], propertyUpdates: [],
-        outingCreates: [], outingUpdates: [], articleCreates: [], articleUpdates: [] };
+        outingCreates: [], outingUpdates: [], articleCreates: [], articleUpdates: [],
+        gameCreates: [], gameUpdates: [] };
 
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
@@ -67,6 +68,26 @@ export function startStub() {
             const body = JSON.parse(await text(req));
             seen.updates.push(body);
             return send(200, { data: { _id: url.pathname.split('/').pop(), ...body, is_hidden: true }, missing_required: [] });
+        }
+
+        /* ---- games / entertainment ---- */
+        if (req.method === 'GET' && url.pathname === '/entertainment') {
+            return send(200, { data: [
+                { _id: '5'.repeat(24), banner_heading: 'Taken Game', page_slug: 'taken-game', is_hidden: false },
+            ] });
+        }
+        if (req.method === 'GET' && url.pathname.startsWith('/entertainment/')) {
+            return send(200, { data: { _id: url.pathname.split('/').pop(), banner_heading: 'A Game' } });
+        }
+        if (req.method === 'POST' && url.pathname === '/entertainment') {
+            const body = JSON.parse(await text(req));
+            seen.gameCreates.push(body);
+            return send(201, { success: true, data: { _id: '3'.repeat(24), ...body } });
+        }
+        if (req.method === 'PUT' && url.pathname.startsWith('/entertainment/')) {
+            const body = JSON.parse(await text(req));
+            seen.gameUpdates.push(body);
+            return send(200, { data: { _id: url.pathname.split('/').pop(), ...body } });
         }
 
         /* ---- outing ---- */

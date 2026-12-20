@@ -16,6 +16,46 @@ import { startStub } from './stub-api.mjs';
 const SHOOTS = process.env.TEST_SHOOTS
     || '/private/tmp/claude-501/s/505940905775/scratchpad/shoots';
 
+/**
+ * The image fixtures, made here rather than kept on disk.
+ *
+ * They used to live under the scratchpad and nothing recreated them, so a
+ * routine cleanup of that directory silently deleted two and the suite failed
+ * on a missing file rather than on anything real. Generating them makes
+ * `npm test` depend on nothing outside the repo. Existing files are left
+ * alone, so this is cheap on a warm checkout.
+ *
+ * The sizes matter: small-logo.png is deliberately under every slot width so
+ * the enlargement warning fires, and notes.txt is here to be ignored.
+ */
+async function ensureFixtures() {
+    const { default: sharp } = await import('sharp');
+    const { mkdirSync, existsSync, writeFileSync } = await import('node:fs');
+    const dir = path.join(SHOOTS, 'coorg-dec');
+    mkdirSync(dir, { recursive: true });
+
+    const images = [
+        ['wide-stage.jpg', 4000, 2250],
+        ['portrait-dj.jpg', 2000, 3000],
+        ['square-truss.jpg', 1500, 1500],
+        ['huge-crowd.jpg', 6000, 4000],
+        ['small-logo.png', 400, 300],
+    ];
+    for (const [name, width, height] of images) {
+        const file = path.join(dir, name);
+        if (existsSync(file)) continue;
+        const img = sharp({
+            create: { width, height, channels: 3, background: { r: 90, g: 120, b: 110 } },
+        });
+        await (name.endsWith('.png') ? img.png() : img.jpeg({ quality: 80 })).toFile(file);
+    }
+
+    const notes = path.join(dir, 'notes.txt');
+    if (!existsSync(notes)) writeFileSync(notes, 'Not an image. The listing must skip this.\n');
+}
+
+await ensureFixtures();
+
 let failures = 0;
 const check = (label, ok, detail = '') => {
     console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${label}${detail ? '  -> ' + detail : ''}`);
@@ -49,7 +89,7 @@ const call = async (name, args) => {
 const { tools } = await client.listTools();
 // A count rather than a list: a new tool should make someone look at this
 // line and decide, not slip in unnoticed.
-check('all tools registered', tools.length === 33, `${tools.length}: ${tools.map(t => t.name).join(', ')}`);
+check('all tools registered', tools.length === 38, `${tools.length}: ${tools.map(t => t.name).join(', ')}`);
 
 /* ---- finding images ---- */
 const folders = await call('list_image_folders');

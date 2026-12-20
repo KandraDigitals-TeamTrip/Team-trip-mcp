@@ -96,7 +96,17 @@ async function problemsWith(draft, { existingSlugs } = {}) {
     } else if (!SLUG.test(draft.page_slug)) {
         problems.push('page_slug may only hold lowercase letters, numbers and hyphens.');
     } else if (existingSlugs && existingSlugs.has(draft.page_slug)) {
-        problems.push(`page_slug "${draft.page_slug}" is already taken. The field is unique and the save will fail.`);
+        // Outing.js declares a unique index, but it does so through an
+        // `indexes: []` schema option that Mongoose does not support and
+        // silently ignores, so no constraint exists in the database. A
+        // duplicate is therefore stored rather than refused, and
+        // /outing/<slug> serves whichever document findOne reaches first.
+        // That is worse than an error, because nothing reports it.
+        problems.push(
+            `page_slug "${draft.page_slug}" is already used by another outing page. The server ` +
+            'does not actually enforce this, so saving would create a second page at the same ' +
+            'address and the site would serve whichever it found first. Pick a different slug.'
+        );
     }
 
     if (!(b.gallery || []).length && !b.image) {

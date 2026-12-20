@@ -114,7 +114,23 @@ function flattenLocations(countries) {
  * Written from the model and from what the stays pages need to render, since
  * the endpoint itself accepts anything.
  */
-async function problemsWith(draft) {
+
+/**
+ * The page_slug values already in use.
+ *
+ * Returns null when the question could not be answered, so the caller reports
+ * that it did not check rather than implying the slug is free.
+ */
+async function slugsInUse() {
+    try {
+        const rows = await get('/properties');
+        return new Set((Array.isArray(rows) ? rows : []).map((p) => p.page_slug).filter(Boolean));
+    } catch {
+        return null;
+    }
+}
+
+async function problemsWith(draft, { existingSlugs } = {}) {
     const problems = [];
     const b = draft.banner_section || {};
 
@@ -126,6 +142,20 @@ async function problemsWith(draft) {
 
     if (draft.page_slug && !SLUG.test(draft.page_slug)) {
         problems.push('page_slug may only hold lowercase letters, numbers and hyphens.');
+    } else if (draft.page_slug && existingSlugs === null) {
+        problems.push(`Could not check whether page_slug "${draft.page_slug}" is free.`);
+    } else if (draft.page_slug && existingSlugs && existingSlugs.has(draft.page_slug)) {
+        // Properties.js declares a unique index on page_slug, but through an
+        // `indexes: []` schema option that Mongoose does not support and
+        // silently ignores, so no constraint reaches the database. A duplicate
+        // is stored rather than refused, and /stays/<slug> then serves
+        // whichever document findOne reaches first - worse than an error,
+        // because nothing reports it.
+        problems.push(
+            `page_slug "${draft.page_slug}" is already used by another property. The server does ` +
+            'not actually enforce this, so saving would create a second page at the same address ' +
+            'and the site would serve whichever it found first. Pick a different slug.'
+        );
     }
 
     if (!draft.image) {
@@ -326,7 +356,7 @@ export const propertyTools = [
             },
         },
         run: async ({ draft }) => {
-            const problems = await problemsWith(draft);
+            const problems = await problemsWith(draft, { existingSlugs: await slugsInUse() });
             return {
                 ok: problems.length === 0,
                 problems,
@@ -348,7 +378,7 @@ export const propertyTools = [
             inputSchema: { draft: z.object(propertyShape) },
         },
         run: async ({ draft }) => {
-            const problems = await problemsWith(draft);
+            const problems = await problemsWith(draft, { existingSlugs: await slugsInUse() });
             const body = { ...draft, is_hidden: true, home_page_property_listing: false };
             const created = await post('/properties', body, { envelope: true });
             const saved = created?.data || created;

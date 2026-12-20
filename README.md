@@ -131,6 +131,16 @@ than Claude's.
 | `update_article` | changes fields on one |
 | `get_article` | read one by slug |
 
+### Team building games — the pages under `/entertainment`
+
+| tool | what it does |
+| --- | --- |
+| `list_games` | the games pages, hidden ones included |
+| `validate_game` | checks a draft and that the slug is free |
+| `create_game_draft` | creates a games page, always hidden |
+| `update_game` | changes fields on one |
+| `get_game` | read one |
+
 Three resources carry the rules, so the model reads them rather than
 discovering them by failing validation repeatedly:
 `teamtrip://field-limits` for packages, `teamtrip://property-fields`, and
@@ -148,12 +158,19 @@ exist for them, and three things are worth knowing:
   A wrong city id does not mislabel the page, it files it under the wrong
   city. Hence a lookup tool for every reference, and a check that country,
   state and city agree with each other.
-- **Slugs are unique and nothing generates them.** For outing pages and
-  articles a duplicate fails the save outright rather than landing as a draft,
-  so both validators check the slug is free first.
-- **An article is prose.** A model writing about a venue it has never visited
-  produces fluent invention, and nothing downstream catches it.
-  `create_article_draft` returns that warning with every draft.
+- **Slugs are mostly *not* unique, however they look.** `Properties.js`,
+  `Outing.js` and `Entertainment.js` each declare a unique index on
+  `page_slug` through an `indexes: []` schema option that Mongoose does not
+  support and silently ignores, so no constraint reaches the database. A
+  duplicate is stored rather than refused, and the public page then serves
+  whichever document the query reaches first, with nothing reported anywhere.
+  The validators check against the live list because nothing else does. Blog
+  article slugs are the one real exception — that index is declared inline and
+  works, so a duplicate there does fail the save.
+- **Articles and games copy are prose.** A model writing about a venue or an
+  activity it has never seen produces fluent invention, and nothing downstream
+  catches it. `create_article_draft` and `create_game_draft` return that
+  warning with every draft.
 
 ### Image slots
 
@@ -171,6 +188,10 @@ to crop at display time:
 | `outing_banner` | 1600×900, 16:9 | 600 KB |
 | `outing_tile` | 800×600, 4:3 | 300 KB |
 | `blog_banner` | 1200×675, 16:9 | 400 KB |
+| `game_social` | 1200×675, 16:9 | 400 KB |
+| `game_gallery` | 1200×1000, 6:5 | 500 KB |
+| `game_tile` | 800×600, 4:3 | 300 KB |
+| `game_icon` | 200×200, 1:1 | 60 KB |
 
 Everything is converted to WebP and compressed down in steps until it fits its
 budget. Crops default to the centre; pass `position` for `top`, `attention` and

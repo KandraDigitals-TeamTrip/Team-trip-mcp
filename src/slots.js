@@ -37,6 +37,20 @@ export const SLOTS = {
     // (md:h-72, full column width), the home-page feature, and og:image for
     // link previews. 16:9 crops acceptably for all three.
     blog_banner: { w: 1200, h: 675, maxKB: 400, label: '16:9 article banner' },
+
+    // Team building games - the /entertainment pages. Three of these repeat
+    // geometry that already exists above (game_gallery matches
+    // property_banner, game_tile matches outing_tile, game_social matches
+    // blog_banner). They are named separately anyway because the slot name is
+    // how the model picks, and telling it to put a games gallery in a slot
+    // called property_banner invites the wrong choice.
+    // game_icon is the one genuinely new shape: the benefit icons render at
+    // 50x50, where even line_photo's 800x800 at 300KB is roughly a hundred
+    // times more image than the page uses.
+    game_social: { w: 1200, h: 675, maxKB: 400, label: '16:9 link preview image' },
+    game_gallery: { w: 1200, h: 1000, maxKB: 500, label: '6:5 games banner tile' },
+    game_tile: { w: 800, h: 600, maxKB: 300, label: '4:3 activity card' },
+    game_icon: { w: 200, h: 200, maxKB: 60, label: '1:1 benefit icon' },
 };
 
 export const slotNames = Object.keys(SLOTS);

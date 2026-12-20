@@ -51,8 +51,11 @@ check('  the empty banner is named', outEmpty.problems.some((p) => p.includes('n
 const outBase = { banner_section: { heading: 'Coorg Offsites', gallery: ['https://x/a.webp'] } };
 
 const outDupe = await call('validate_outing_page', { draft: { ...outBase, page_slug: 'coorg' } });
-check('an outing slug already in use is caught', outDupe.problems.some((p) => p.includes('already taken')),
-    'page_slug is unique, so this would fail the save rather than draft');
+check('an outing slug already in use is caught', outDupe.problems.some((p) => p.includes('already used')),
+    'Outing.js declares the index through a schema option Mongoose ignores, so nothing enforces it');
+check('  and the message says the server will not catch it',
+    outDupe.problems.some((p) => p.includes('does not actually enforce')),
+    'a duplicate is stored silently, serving whichever page findOne reaches first');
 
 const outRating = await call('validate_outing_page', { draft: { ...outBase, page_slug: 'free-one', rating: 9 } });
 check('a rating over 5 is caught', outRating.problems.some((p) => p.includes('out of 5')));
@@ -111,7 +114,7 @@ const artBase = {
 
 const artDupe = await call('validate_article', { draft: { ...artBase, slug: 'taken-slug' } });
 check('an article slug already in use is caught', artDupe.problems.some((p) => p.includes('already taken')),
-    'checked with one lookup rather than listing every article, which costs 1.1 MB');
+    'unlike outing and property slugs, this one really is unique in the schema, so the save would fail');
 
 const artThin = await call('validate_article', { draft: { ...artBase, slug: 'free-slug', body: 'too short' } });
 check('a body under 200 characters is caught', artThin.problems.some((p) => p.startsWith('body')));

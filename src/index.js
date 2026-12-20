@@ -23,8 +23,9 @@ import { packageTools } from './tools/packages.js';
 import { propertyTools } from './tools/properties.js';
 import { outingTools } from './tools/outing.js';
 import { blogTools } from './tools/blog.js';
+import { gameTools } from './tools/games.js';
 
-const PAGE_FIELDS = `# Outing destinations and blog articles
+const PAGE_FIELDS = `# Outing destinations, blog articles and games
 
 Both were live-on-save until recently - they had no hidden state at all. They
 have one now and every public read filters on it, which is what makes the
@@ -49,8 +50,27 @@ and \`validate_article\` are the only checks there are.
 - banner_images is one image, slot \`blog_banner\`. It is the card picture, the
   home feature and the link preview.
 
+## Team building games (/entertainment)
+- banner_heading is the name. page_slug is required.
+- gallery is the banner grid, slot \`game_gallery\`. activity cards use
+  \`game_tile\`, benefit rows use \`game_icon\` (they render at 50x50), and the
+  top-level \`image\` is the link preview only, slot \`game_social\`.
+- overview is the intro. rating is a String in this model, so write "4.5".
+- Creating one writes no back-references, and the create endpoint returns the
+  stored document.
+
+## Slugs: read this before creating any page
+Properties, outing destinations and games all declare a unique index on
+page_slug through an \`indexes: []\` schema option that Mongoose does not
+support and silently ignores, so no constraint exists in the database. A
+duplicate is stored rather than refused, and the public page then serves
+whichever document the query reaches first - with nothing reported anywhere.
+The validate_* tools check this against the live list because nothing else
+will. Blog article slugs are the exception: that one is genuinely unique, and
+a duplicate fails the save.
+
 ## The part that needs saying out loud
-An article is prose. A model writing about a venue it has never visited
+An article, and a games description, is prose. A model writing about a venue or an activity it has never seen
 produces something fluent and plausible that may be wholly invented, and
 nothing downstream catches it. Draft it, then say plainly that the body is
 unverified and needs reading by someone who knows the subject. Do not describe
@@ -183,7 +203,7 @@ function register({ name, config: cfg, run, raw }) {
     });
 }
 
-for (const tool of [...readTools, ...imageTools, ...packageTools, ...propertyTools, ...outingTools, ...blogTools]) register(tool);
+for (const tool of [...readTools, ...imageTools, ...packageTools, ...propertyTools, ...outingTools, ...blogTools, ...gameTools]) register(tool);
 
 /**
  * The field limits, as a resource rather than a tool. The model should
@@ -223,7 +243,7 @@ server.registerResource(
     'teamtrip://page-fields',
     {
         title: 'Outing and blog fields',
-        description: 'What an outing destination and a blog article need, and which ids come from where.',
+        description: 'What outing destinations, blog articles and games pages need, and the slug trap they share.',
         mimeType: 'text/markdown',
     },
     async (uri) => ({
