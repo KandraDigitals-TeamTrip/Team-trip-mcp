@@ -50,10 +50,6 @@
     "kind": "field",
     "type": "string"
    },
-   "page_slug": {
-    "kind": "field",
-    "type": "string"
-   },
    "bottom_section": {
     "kind": "field",
     "type": "array"
@@ -133,6 +129,10 @@
    "rating": {
     "kind": "field",
     "type": "number"
+   },
+   "page_slug": {
+    "kind": "field",
+    "type": "string"
    },
    "country": {
     "kind": "field",
@@ -1327,10 +1327,6 @@
     "kind": "field",
     "type": "string"
    },
-   "page_slug": {
-    "kind": "field",
-    "type": "string"
-   },
    "bottom_section": {
     "kind": "field",
     "type": "array"
@@ -1338,6 +1334,10 @@
    "internal_section": {
     "kind": "field",
     "type": "array"
+   },
+   "page_slug": {
+    "kind": "field",
+    "type": "string"
    },
    "image": {
     "kind": "field",
