@@ -28,8 +28,16 @@
  * than duplicating a third copy of the rules.
  */
 
+import { createRequire } from 'node:module';
 import { z } from 'zod';
-import manifest from './generated/fields.json' with { type: 'json' };
+
+/*
+ * Read rather than imported. `import ... with { type: 'json' }` needs node
+ * 20.10, and package.json promises 20 - so on 20.0 to 20.9 the published
+ * package would fail to start with a syntax error, which is a poor way to
+ * find out. createRequire works on every version in that range.
+ */
+const manifest = createRequire(import.meta.url)('./generated/fields.json');
 
 const MAX_DEPTH = 2;
 

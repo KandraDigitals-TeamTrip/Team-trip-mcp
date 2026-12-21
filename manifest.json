@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "teamtrip",
   "display_name": "TeamTrip",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Draft TeamTrip packages from a folder of photos.",
   "long_description": "Point this at a folder of shoot photos and ask for a package. It looks at previews to choose the shots, crops each one to the shape its slot needs, uploads them, and writes a draft in the dashboard.\n\nIt can only ever create drafts. Nothing it writes goes on the website until someone switches it on in the dashboard.",
   "author": {
@@ -14,13 +14,19 @@
     "url": "https://github.com/KandraDigitals-TeamTrip/Team-trip-mcp"
   },
   "license": "UNLICENSED",
-  "keywords": ["teamtrip", "packages", "dashboard"],
+  "keywords": [
+    "teamtrip",
+    "packages",
+    "dashboard"
+  ],
   "server": {
     "type": "node",
     "entry_point": "src/index.js",
     "mcp_config": {
       "command": "node",
-      "args": ["${__dirname}/src/index.js"],
+      "args": [
+        "${__dirname}/src/index.js"
+      ],
       "env": {
         "TEAMTRIP_API_KEY": "${user_config.api_key}",
         "TEAMTRIP_API_URL": "${user_config.api_url}",
@@ -52,23 +58,68 @@
     }
   },
   "tools": [
-    { "name": "whoami", "description": "Check the connection and the key" },
-    { "name": "list_segments", "description": "The package segments to choose from" },
-    { "name": "list_event_types", "description": "The event types to choose from" },
-    { "name": "item_suggestions", "description": "Inclusion lines used on other packages" },
-    { "name": "list_image_folders", "description": "Which folders are readable" },
-    { "name": "list_local_images", "description": "The images in a folder" },
-    { "name": "preview_local_images", "description": "Look at images before choosing" },
-    { "name": "upload_image", "description": "Crop to a slot, upload, return the address" },
-    { "name": "validate_package", "description": "Check a draft without saving" },
-    { "name": "create_package_draft", "description": "Create a package, always hidden" },
-    { "name": "update_package", "description": "Change fields on a package" },
-    { "name": "get_package", "description": "Read a stored package" },
-    { "name": "list_packages", "description": "List existing packages" }
+    {
+      "name": "whoami",
+      "description": "Check the connection and the key"
+    },
+    {
+      "name": "list_segments",
+      "description": "The package segments to choose from"
+    },
+    {
+      "name": "list_event_types",
+      "description": "The event types to choose from"
+    },
+    {
+      "name": "item_suggestions",
+      "description": "Inclusion lines used on other packages"
+    },
+    {
+      "name": "list_image_folders",
+      "description": "Which folders are readable"
+    },
+    {
+      "name": "list_local_images",
+      "description": "The images in a folder"
+    },
+    {
+      "name": "preview_local_images",
+      "description": "Look at images before choosing"
+    },
+    {
+      "name": "upload_image",
+      "description": "Crop to a slot, upload, return the address"
+    },
+    {
+      "name": "validate_package",
+      "description": "Check a draft without saving"
+    },
+    {
+      "name": "create_package_draft",
+      "description": "Create a package, always hidden"
+    },
+    {
+      "name": "update_package",
+      "description": "Change fields on a package"
+    },
+    {
+      "name": "get_package",
+      "description": "Read a stored package"
+    },
+    {
+      "name": "list_packages",
+      "description": "List existing packages"
+    }
   ],
   "compatibility": {
     "claude_desktop": ">=0.10.0",
-    "platforms": ["darwin", "win32", "linux"],
-    "runtimes": { "node": ">=20.0.0" }
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
   }
 }

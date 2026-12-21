@@ -1,6 +1,6 @@
 {
   "name": "@teamtrip/mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Draft TeamTrip packages from a folder of photos, through an AI assistant.",
   "type": "module",
   "bin": {
