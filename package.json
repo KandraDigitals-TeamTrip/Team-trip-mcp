@@ -15,7 +15,7 @@
   "scripts": {
     "start": "node src/index.js",
     "check": "node --check src/index.js && node src/config.js --selftest && node scripts/check-version.mjs",
-    "test": "node test/sandbox.mjs && node test/full.mjs && node test/properties.mjs && node test/outing-blog.mjs && node test/games.mjs && node test/smoke.mjs"
+    "test": "node test/fields.mjs && node test/wire.mjs && node test/sandbox.mjs && node test/full.mjs && node test/properties.mjs && node test/outing-blog.mjs && node test/games.mjs && node test/smoke.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

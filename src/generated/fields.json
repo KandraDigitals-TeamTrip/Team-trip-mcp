@@ -1,0 +1,2868 @@
+{
+ "manifest_version": 1,
+ "generated_from": "Team-trip-server Mongoose schemas",
+ "option_fields_without_a_list": [
+  "property.connectivity.mobile_network[].operator"
+ ],
+ "outing": {
+  "tabs": [
+   "basics",
+   "banner",
+   "at_a_glance",
+   "areas",
+   "seasons",
+   "getting_there",
+   "stays",
+   "places",
+   "time_plans",
+   "itinerary",
+   "food",
+   "things_to_do",
+   "good_to_know",
+   "proof",
+   "services",
+   "custom",
+   "cta",
+   "seo"
+  ],
+  "internal_paths": [],
+  "never_send": [
+   "is_hidden",
+   "home_page_property_listing",
+   "profile_completeness",
+   "tab_freshness",
+   "area_count"
+  ],
+  "fields": {
+   "meta_key": {
+    "kind": "field",
+    "type": "string"
+   },
+   "meta_title": {
+    "kind": "field",
+    "type": "string"
+   },
+   "meta_description": {
+    "kind": "field",
+    "type": "string"
+   },
+   "meta_robots": {
+    "kind": "field",
+    "type": "string"
+   },
+   "page_slug": {
+    "kind": "field",
+    "type": "string"
+   },
+   "bottom_section": {
+    "kind": "field",
+    "type": "array"
+   },
+   "internal_section": {
+    "kind": "field",
+    "type": "array"
+   },
+   "banner_section": {
+    "kind": "object",
+    "fields": {
+     "heading": {
+      "kind": "field",
+      "type": "string"
+     },
+     "description": {
+      "kind": "field",
+      "type": "string"
+     },
+     "tag_line": {
+      "kind": "field",
+      "type": "string"
+     },
+     "points": {
+      "kind": "field",
+      "type": "array"
+     },
+     "image": {
+      "kind": "field",
+      "type": "string"
+     },
+     "gallery": {
+      "kind": "array",
+      "of": {
+       "kind": "field",
+       "type": "string"
+      }
+     }
+    }
+   },
+   "reach_destination": {
+    "kind": "object",
+    "fields": {
+     "map_string": {
+      "kind": "field",
+      "type": "string"
+     },
+     "transport_mode": {
+      "kind": "field",
+      "type": "array"
+     },
+     "detials_to_react": {
+      "kind": "field",
+      "type": "string"
+     }
+    }
+   },
+   "best_food": {
+    "kind": "field",
+    "type": "array"
+   },
+   "best_activities": {
+    "kind": "field",
+    "type": "array"
+   },
+   "top_activities": {
+    "kind": "field",
+    "type": "array"
+   },
+   "perks": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "string"
+    }
+   },
+   "rating": {
+    "kind": "field",
+    "type": "number"
+   },
+   "country": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "location"
+   },
+   "state": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "location.states"
+   },
+   "city": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "location.states.cities"
+   },
+   "location_type": {
+    "kind": "field",
+    "type": "string"
+   },
+   "faqs_list": {
+    "kind": "field",
+    "type": "array"
+   },
+   "property_list_available": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "objectid",
+     "ref": "properties_list"
+    }
+   },
+   "testimonials_list": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "objectid",
+     "ref": "testimonials"
+    }
+   },
+   "verified": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "tab": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "basics",
+        "banner",
+        "at_a_glance",
+        "areas",
+        "seasons",
+        "getting_there",
+        "stays",
+        "places",
+        "time_plans",
+        "itinerary",
+        "food",
+        "things_to_do",
+        "good_to_know",
+        "proof",
+        "services",
+        "custom",
+        "cta",
+        "seo"
+       ]
+      },
+      "on": {
+       "kind": "field",
+       "type": "date"
+      },
+      "by": {
+       "kind": "field",
+       "type": "string"
+      }
+     }
+    }
+   },
+   "page_level": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "Destination guide",
+     "Area page"
+    ]
+   },
+   "parent_guide": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "outing_places_list"
+   },
+   "destination_name": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 60
+   },
+   "headline": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 120
+   },
+   "scope": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "Domestic",
+     "International"
+    ]
+   },
+   "offsite_styles": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "objectid",
+     "ref": "option_values",
+     "list": "offsite_styles"
+    }
+   },
+   "show_on_hub": {
+    "kind": "field",
+    "type": "boolean",
+    "default": true
+   },
+   "hub_order": {
+    "kind": "field",
+    "type": "number",
+    "min": 0
+   },
+   "thumbnail": {
+    "kind": "field",
+    "type": "string"
+   },
+   "verdict": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 300
+   },
+   "budget_band": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "₹",
+     "₹₹",
+     "₹₹₹",
+     "₹₹₹₹"
+    ]
+   },
+   "group_size": {
+    "kind": "object",
+    "fields": {
+     "min": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "max": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     }
+    }
+   },
+   "trip_length": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 12
+   },
+   "visa_india": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 60
+   },
+   "corporate_rating": {
+    "kind": "field",
+    "type": "number",
+    "min": 1,
+    "max": 5
+   },
+   "corporate_reason": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 100
+   },
+   "party_rating": {
+    "kind": "field",
+    "type": "number",
+    "min": 1,
+    "max": 5
+   },
+   "veg_food": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "Easy",
+     "Moderate",
+     "Hard"
+    ]
+   },
+   "rough_budget": {
+    "kind": "object",
+    "fields": {
+     "from": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "to": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "based_on": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 80
+     },
+     "includes": {
+      "kind": "array",
+      "of": {
+       "kind": "field",
+       "type": "string"
+      }
+     },
+     "show_on_website": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     }
+    }
+   },
+   "areas": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "why_this_rank": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 160
+      },
+      "linked_page": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "outing_places_list"
+      },
+      "photo": {
+       "kind": "field",
+       "type": "string"
+      },
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      },
+      "best_for": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "objectid",
+        "ref": "option_values",
+        "list": "best_for_tags"
+       }
+      },
+      "nearest_airport": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "budget_band": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "₹",
+        "₹₹",
+        "₹₹₹",
+        "₹₹₹₹"
+       ]
+      },
+      "five_star_count": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "four_star_count": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "largest_venue_pax": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "corporate_rating": {
+       "kind": "field",
+       "type": "number",
+       "min": 1,
+       "max": 5
+      },
+      "party_rating": {
+       "kind": "field",
+       "type": "number",
+       "min": 1,
+       "max": 5
+      },
+      "veg_food": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "Easy",
+        "Moderate",
+        "Hard"
+       ]
+      },
+      "good_for": {
+       "kind": "array",
+       "of": {
+        "kind": "object",
+        "fields": {
+         "text": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         }
+        }
+       }
+      },
+      "watch_out_for": {
+       "kind": "array",
+       "of": {
+        "kind": "object",
+        "fields": {
+         "text": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "seasons": {
+    "kind": "object",
+    "fields": {
+     "month_grid": {
+      "kind": "field",
+      "type": "map",
+      "of": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "Peak",
+        "Sweet spot",
+        "Off"
+       ]
+      }
+     },
+     "notes": {
+      "kind": "object",
+      "fields": {
+       "peak": {
+        "kind": "object",
+        "fields": {
+         "weather": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         },
+         "who_travels": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         },
+         "hotel_prices": {
+          "kind": "field",
+          "type": "string",
+          "enum": [
+           "Low",
+           "Medium",
+           "High"
+          ]
+         },
+         "hotel_prices_note": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 60
+         },
+         "verdict": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 120
+         }
+        }
+       },
+       "sweet_spot": {
+        "kind": "object",
+        "fields": {
+         "weather": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         },
+         "who_travels": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         },
+         "hotel_prices": {
+          "kind": "field",
+          "type": "string",
+          "enum": [
+           "Low",
+           "Medium",
+           "High"
+          ]
+         },
+         "hotel_prices_note": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 60
+         },
+         "verdict": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 120
+         }
+        }
+       },
+       "off": {
+        "kind": "object",
+        "fields": {
+         "weather": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         },
+         "who_travels": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         },
+         "hotel_prices": {
+          "kind": "field",
+          "type": "string",
+          "enum": [
+           "Low",
+           "Medium",
+           "High"
+          ]
+         },
+         "hotel_prices_note": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 60
+         },
+         "verdict": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 120
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "routes": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "from": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "region_group": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "region_groups"
+      },
+      "steps": {
+       "kind": "array",
+       "of": {
+        "kind": "object",
+        "fields": {
+         "mode": {
+          "kind": "field",
+          "type": "objectid",
+          "ref": "option_values",
+          "list": "transport_modes"
+         },
+         "from": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 60
+         },
+         "to": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 60
+         },
+         "time": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 20
+         },
+         "note": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 100
+         }
+        }
+       }
+      },
+      "total_time": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "direct": {
+       "kind": "field",
+       "type": "boolean",
+       "default": false
+      },
+      "frequency": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "visa": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 120
+      },
+      "tips": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 160
+      }
+     }
+    }
+   },
+   "by_road_rail": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 800
+   },
+   "places": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "type": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "place_types"
+      },
+      "area": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "vibe": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 120
+      },
+      "vibe_tags": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "objectid",
+        "ref": "option_values",
+        "list": "place_vibes"
+       }
+      },
+      "group_min": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "group_max": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "buyout": {
+       "kind": "object",
+       "fields": {
+        "possible": {
+         "kind": "field",
+         "type": "boolean",
+         "default": false
+        },
+        "max_pax": {
+         "kind": "field",
+         "type": "number",
+         "min": 0
+        }
+       }
+      },
+      "best_time": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "time_needed": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "1 h",
+        "2–3 h",
+        "Half day",
+        "Full day"
+       ]
+      },
+      "budget_band": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "₹",
+        "₹₹",
+        "₹₹₹",
+        "₹₹₹₹"
+       ]
+      },
+      "booking": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "Walk-in",
+        "Book ahead",
+        "Book 2+ weeks ahead"
+       ]
+      },
+      "photo": {
+       "kind": "field",
+       "type": "string"
+      },
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      },
+      "note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 160
+      },
+      "cuisines": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "objectid",
+        "ref": "option_values",
+        "list": "cuisines"
+       }
+      },
+      "top_pick_for": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "cuisines"
+      }
+     }
+    }
+   },
+   "time_plans": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "applies_to": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "one_hour": {
+       "kind": "object",
+       "fields": {
+        "title": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 60
+        },
+        "place_ids": {
+         "kind": "array",
+         "of": {
+          "kind": "field",
+          "type": "objectid"
+         }
+        },
+        "text": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 600
+        }
+       }
+      },
+      "three_hours": {
+       "kind": "object",
+       "fields": {
+        "title": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 60
+        },
+        "place_ids": {
+         "kind": "array",
+         "of": {
+          "kind": "field",
+          "type": "objectid"
+         }
+        },
+        "text": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 600
+        }
+       }
+      },
+      "five_hours": {
+       "kind": "object",
+       "fields": {
+        "title": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 60
+        },
+        "place_ids": {
+         "kind": "array",
+         "of": {
+          "kind": "field",
+          "type": "objectid"
+         }
+        },
+        "text": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 600
+        }
+       }
+      },
+      "full_day": {
+       "kind": "object",
+       "fields": {
+        "title": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 60
+        },
+        "place_ids": {
+         "kind": "array",
+         "of": {
+          "kind": "field",
+          "type": "objectid"
+         }
+        },
+        "text": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 600
+        }
+       }
+      }
+     }
+    }
+   },
+   "itineraries": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "length": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 20
+      },
+      "ideal_for": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "days": {
+       "kind": "array",
+       "of": {
+        "kind": "object",
+        "fields": {
+         "title": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 60
+         },
+         "slots": {
+          "kind": "array",
+          "of": {
+           "kind": "object",
+           "fields": {
+            "time": {
+             "kind": "field",
+             "type": "string",
+             "maxlength": 20
+            },
+            "activity": {
+             "kind": "field",
+             "type": "string",
+             "maxlength": 120
+            },
+            "icon": {
+             "kind": "field",
+             "type": "string"
+            },
+            "place_id": {
+             "kind": "field",
+             "type": "objectid"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "dishes": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "text": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 200
+      },
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      },
+      "photo": {
+       "kind": "field",
+       "type": "string"
+      }
+     }
+    }
+   },
+   "sightseeing": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "text": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 160
+      },
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      },
+      "photo": {
+       "kind": "field",
+       "type": "string"
+      }
+     }
+    }
+   },
+   "team_building": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "game": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "service_categories"
+      },
+      "note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      }
+     }
+    }
+   },
+   "local_rules": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      },
+      "text": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      }
+     }
+    }
+   },
+   "practicalities": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      },
+      "text": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      }
+     }
+    }
+   },
+   "case_studies": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "client_name": {
+       "kind": "field",
+       "type": "string"
+      },
+      "client_logo": {
+       "kind": "field",
+       "type": "string"
+      },
+      "confidential": {
+       "kind": "field",
+       "type": "boolean",
+       "default": false
+      },
+      "head_count": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "nights": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "what_we_did": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 160
+      },
+      "photos": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "client_logos": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "string"
+    }
+   },
+   "services": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "service": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "service_categories"
+      },
+      "note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      }
+     }
+    }
+   },
+   "custom_sections": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "heading": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "show_after": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "layout": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "Text",
+        "Icon list",
+        "Cards",
+        "Table",
+        "Q&A",
+        "Image gallery",
+        "Tips box"
+       ]
+      },
+      "items": {
+       "kind": "array",
+       "of": {
+        "kind": "object",
+        "fields": {
+         "icon": {
+          "kind": "field",
+          "type": "string"
+         },
+         "title": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 80
+         },
+         "text": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 400
+         },
+         "photo": {
+          "kind": "field",
+          "type": "string"
+         },
+         "link": {
+          "kind": "field",
+          "type": "string"
+         },
+         "cells": {
+          "kind": "array",
+          "of": {
+           "kind": "field",
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      "in_jump_links": {
+       "kind": "field",
+       "type": "boolean",
+       "default": false
+      },
+      "visible": {
+       "kind": "field",
+       "type": "boolean",
+       "default": true
+      }
+     }
+    }
+   },
+   "cta": {
+    "kind": "object",
+    "fields": {
+     "heading": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 80
+     },
+     "text": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 300
+     },
+     "promise": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 600
+     },
+     "turnaround_hours": {
+      "kind": "field",
+      "type": "number",
+      "min": 1,
+      "default": 48
+     }
+    }
+   }
+  }
+ },
+ "property": {
+  "tabs": [
+   "basics",
+   "banner",
+   "management",
+   "verdict",
+   "rooms",
+   "venues",
+   "party",
+   "food",
+   "policies",
+   "location",
+   "amenities",
+   "price",
+   "activities",
+   "connectivity",
+   "seasons",
+   "past_events",
+   "custom",
+   "internal_notes",
+   "seo"
+  ],
+  "internal_paths": [
+   "teamtrip_recommendation",
+   "recommendation_why",
+   "management_flexibility",
+   "sales_responsiveness",
+   "bulk_allotment",
+   "minimum_nights_for_groups",
+   "corkage",
+   "outside_vendors.fee",
+   "outside_caterer",
+   "food_notes",
+   "payment_terms",
+   "security_deposit",
+   "cancellation.notes",
+   "cancellation.retention_percent",
+   "cancellation.no_show_percent",
+   "strictness",
+   "connectivity.event_bandwidth.cost_note",
+   "connectivity.safety_notes",
+   "backup_properties",
+   "internal_notes",
+   "verified",
+   "spaces.internal_note",
+   "spaces.exclusive_buyout.minimum_spend"
+  ],
+  "never_send": [
+   "is_hidden",
+   "profile_completeness",
+   "tab_freshness"
+  ],
+  "fields": {
+   "meta_key": {
+    "kind": "field",
+    "type": "string"
+   },
+   "meta_title": {
+    "kind": "field",
+    "type": "string"
+   },
+   "meta_description": {
+    "kind": "field",
+    "type": "string"
+   },
+   "meta_robots": {
+    "kind": "field",
+    "type": "string"
+   },
+   "page_slug": {
+    "kind": "field",
+    "type": "string"
+   },
+   "bottom_section": {
+    "kind": "field",
+    "type": "array"
+   },
+   "internal_section": {
+    "kind": "field",
+    "type": "array"
+   },
+   "image": {
+    "kind": "field",
+    "type": "string"
+   },
+   "banner_section": {
+    "kind": "object",
+    "fields": {
+     "heading": {
+      "kind": "field",
+      "type": "string"
+     },
+     "description": {
+      "kind": "field",
+      "type": "string"
+     },
+     "gallery": {
+      "kind": "array",
+      "of": {
+       "kind": "field",
+       "type": "string"
+      }
+     },
+     "tag_line": {
+      "kind": "field",
+      "type": "string"
+     }
+    }
+   },
+   "about_section": {
+    "kind": "object",
+    "fields": {
+     "description": {
+      "kind": "field",
+      "type": "string"
+     },
+     "stats": {
+      "kind": "field",
+      "type": "array"
+     }
+    }
+   },
+   "suitable_for_list": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "image": {
+       "kind": "field",
+       "type": "string"
+      },
+      "title": {
+       "kind": "field",
+       "type": "string"
+      },
+      "description": {
+       "kind": "field",
+       "type": "string"
+      }
+     }
+    }
+   },
+   "amenities_list": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "string"
+    }
+   },
+   "faqs_list": {
+    "kind": "field",
+    "type": "array"
+   },
+   "property_type": {
+    "kind": "field",
+    "type": "string"
+   },
+   "country": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "location"
+   },
+   "state": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "location.states"
+   },
+   "city": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "location.states.cities"
+   },
+   "location_type": {
+    "kind": "field",
+    "type": "string"
+   },
+   "location_name": {
+    "kind": "field",
+    "type": "string"
+   },
+   "home_page_property_listing": {
+    "kind": "field",
+    "type": "boolean"
+   },
+   "outing_page": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "outing_places_list"
+   },
+   "testimonials_list": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "objectid",
+     "ref": "testimonials"
+    }
+   },
+   "suitable_for": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "event_type": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "event_types"
+      },
+      "note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      }
+     }
+    }
+   },
+   "star_rating": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "5",
+     "4",
+     "3",
+     "Unrated"
+    ]
+   },
+   "area": {
+    "kind": "field",
+    "type": "objectid"
+   },
+   "management_type": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "option_values",
+    "list": "management_types"
+   },
+   "brand": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "option_values",
+    "list": "hotel_brands"
+   },
+   "year_opened": {
+    "kind": "field",
+    "type": "number",
+    "min": 1800,
+    "max": 2200
+   },
+   "last_renovation": {
+    "kind": "field",
+    "type": "number",
+    "min": 1800,
+    "max": 2200
+   },
+   "verdict": {
+    "kind": "object",
+    "fields": {
+     "line": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 160
+     },
+     "ratings": {
+      "kind": "object",
+      "fields": {
+       "rooms": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       },
+       "food": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       },
+       "venues": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       },
+       "upkeep": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       },
+       "service": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       },
+       "value_for_money": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       },
+       "location_access": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       },
+       "party_friendliness": {
+        "kind": "field",
+        "type": "number",
+        "min": 1,
+        "max": 5
+       }
+      }
+     },
+     "good_for": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "text": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 80
+        }
+       }
+      }
+     },
+     "watch_out_for": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "text": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 80
+        }
+       }
+      }
+     },
+     "show_on_website": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     },
+     "show_watch_out_for": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     }
+    }
+   },
+   "teamtrip_recommendation": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "Recommended",
+     "Use with care",
+     "Not recommended"
+    ]
+   },
+   "recommendation_why": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 300
+   },
+   "management_flexibility": {
+    "kind": "field",
+    "type": "number",
+    "min": 1,
+    "max": 5
+   },
+   "sales_responsiveness": {
+    "kind": "field",
+    "type": "number",
+    "min": 1,
+    "max": 5
+   },
+   "google": {
+    "kind": "object",
+    "fields": {
+     "rating": {
+      "kind": "field",
+      "type": "number",
+      "min": 1,
+      "max": 5
+     },
+     "review_count": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "maps_link": {
+      "kind": "field",
+      "type": "string"
+     },
+     "checked_on": {
+      "kind": "field",
+      "type": "date"
+     },
+     "show_on_website": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     }
+    }
+   },
+   "total_rooms": {
+    "kind": "field",
+    "type": "number",
+    "min": 0
+   },
+   "room_categories": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 40
+      },
+      "rooms": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "max_adults": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "bed_type": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "room_bed_types"
+      },
+      "size_sqft": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "view": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "room_views"
+      },
+      "photo": {
+       "kind": "field",
+       "type": "string"
+      },
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      }
+     }
+    }
+   },
+   "sleeps_up_to": {
+    "kind": "field",
+    "type": "number",
+    "min": 0
+   },
+   "twin_sharing_rooms": {
+    "kind": "field",
+    "type": "number",
+    "min": 0
+   },
+   "extra_beds": {
+    "kind": "object",
+    "fields": {
+     "available": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "Available",
+       "Not available"
+      ]
+     },
+     "note": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 60
+     }
+    }
+   },
+   "bulk_allotment": {
+    "kind": "object",
+    "fields": {
+     "peak": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "off_season": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     }
+    }
+   },
+   "minimum_nights_for_groups": {
+    "kind": "field",
+    "type": "number",
+    "min": 0
+   },
+   "spaces": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 50
+      },
+      "space_type": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "space_types"
+      },
+      "indoor_outdoor": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "Indoor",
+        "Outdoor",
+        "Covered outdoor"
+       ]
+      },
+      "area_sqft": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "length_ft": {
+       "kind": "field",
+       "type": "number"
+      },
+      "width_ft": {
+       "kind": "field",
+       "type": "number"
+      },
+      "ceiling_height_ft": {
+       "kind": "field",
+       "type": "number"
+      },
+      "uses": {
+       "kind": "array",
+       "of": {
+        "kind": "object",
+        "fields": {
+         "use": {
+          "kind": "field",
+          "type": "objectid",
+          "ref": "option_values",
+          "list": "space_uses"
+         },
+         "capacity_by_layout": {
+          "kind": "array",
+          "of": {
+           "kind": "object",
+           "fields": {
+            "layout": {
+             "kind": "field",
+             "type": "objectid",
+             "ref": "option_values",
+             "list": "seating_layouts"
+            },
+            "pax": {
+             "kind": "field",
+             "type": "number",
+             "min": 0
+            }
+           }
+          }
+         },
+         "available_from": {
+          "kind": "field",
+          "type": "string"
+         },
+         "available_until": {
+          "kind": "field",
+          "type": "string"
+         },
+         "amplified_music_until": {
+          "kind": "field",
+          "type": "string"
+         },
+         "alcohol_allowed": {
+          "kind": "field",
+          "type": "boolean",
+          "default": false
+         },
+         "note": {
+          "kind": "field",
+          "type": "string",
+          "maxlength": 100
+         }
+        }
+       }
+      },
+      "features": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "objectid",
+        "ref": "option_values",
+        "list": "space_features"
+       }
+      },
+      "exclusive_buyout": {
+       "kind": "object",
+       "fields": {
+        "possible": {
+         "kind": "field",
+         "type": "boolean",
+         "default": false
+        },
+        "minimum_pax": {
+         "kind": "field",
+         "type": "number",
+         "min": 0
+        },
+        "minimum_spend": {
+         "kind": "field",
+         "type": "number",
+         "min": 0
+        }
+       }
+      },
+      "photos": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "string"
+       }
+      },
+      "floor_plan": {
+       "kind": "field",
+       "type": "string"
+      },
+      "show_floor_plan": {
+       "kind": "field",
+       "type": "boolean",
+       "default": false
+      },
+      "internal_note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 300
+      }
+     }
+    }
+   },
+   "licensed_areas": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string"
+      },
+      "note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 80
+      }
+     }
+    }
+   },
+   "outside_alcohol": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "option_values",
+    "list": "alcohol_rules"
+   },
+   "outside_alcohol_areas": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "string"
+    }
+   },
+   "corkage": {
+    "kind": "field",
+    "type": "string"
+   },
+   "outside_vendors": {
+    "kind": "object",
+    "fields": {
+     "rule": {
+      "kind": "field",
+      "type": "objectid",
+      "ref": "option_values",
+      "list": "vendor_rules"
+     },
+     "fee": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 60
+     }
+    }
+   },
+   "beach_access": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "option_values",
+    "list": "beach_access"
+   },
+   "pool": {
+    "kind": "object",
+    "fields": {
+     "available": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "None",
+       "Yes"
+      ]
+     },
+     "hours": {
+      "kind": "field",
+      "type": "string"
+     }
+    }
+   },
+   "bonfire": {
+    "kind": "object",
+    "fields": {
+     "allowed": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     },
+     "note": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 100
+     }
+    }
+   },
+   "cold_pyro": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "Allowed",
+     "With approval",
+     "Not allowed"
+    ]
+   },
+   "cuisine_strengths": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "objectid",
+     "ref": "option_values",
+     "list": "cuisines"
+    }
+   },
+   "veg_handling": {
+    "kind": "object",
+    "fields": {
+     "level": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "Excellent",
+       "Good",
+       "Basic"
+      ]
+     },
+     "note": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 100
+     }
+    }
+   },
+   "meal_styles": {
+    "kind": "array",
+    "of": {
+     "kind": "field",
+     "type": "string"
+    }
+   },
+   "outside_caterer": {
+    "kind": "field",
+    "type": "objectid",
+    "ref": "option_values",
+    "list": "vendor_rules"
+   },
+   "food_notes": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 300
+   },
+   "check_in": {
+    "kind": "field",
+    "type": "string"
+   },
+   "check_out": {
+    "kind": "field",
+    "type": "string"
+   },
+   "early_late": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 100
+   },
+   "cancellation": {
+    "kind": "object",
+    "fields": {
+     "free_until_days": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "retention_percent": {
+      "kind": "field",
+      "type": "number",
+      "min": 0,
+      "max": 100
+     },
+     "no_show_percent": {
+      "kind": "field",
+      "type": "number",
+      "min": 0,
+      "max": 100
+     },
+     "notes": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 300
+     }
+    }
+   },
+   "payment_terms": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 200
+   },
+   "security_deposit": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 100
+   },
+   "id_requirements": {
+    "kind": "field",
+    "type": "string",
+    "maxlength": 100
+   },
+   "quiet_hours_from": {
+    "kind": "field",
+    "type": "string"
+   },
+   "quiet_hours_to": {
+    "kind": "field",
+    "type": "string"
+   },
+   "smoking": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "Not allowed",
+     "Designated areas",
+     "Allowed in rooms"
+    ]
+   },
+   "outside_visitors": {
+    "kind": "field",
+    "type": "string",
+    "enum": [
+     "Not allowed",
+     "With approval",
+     "Allowed"
+    ]
+   },
+   "dos": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "text": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 80
+      }
+     }
+    }
+   },
+   "donts": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "text": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 80
+      }
+     }
+    }
+   },
+   "strictness": {
+    "kind": "field",
+    "type": "number",
+    "min": 1,
+    "max": 5
+   },
+   "location_access": {
+    "kind": "object",
+    "fields": {
+     "address": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 200
+     },
+     "map_pin": {
+      "kind": "object",
+      "fields": {
+       "lat": {
+        "kind": "field",
+        "type": "number"
+       },
+       "lng": {
+        "kind": "field",
+        "type": "number"
+       }
+      }
+     },
+     "nearest_airport": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "field",
+        "type": "string"
+       },
+       "km": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       },
+       "drive_minutes": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       }
+      }
+     },
+     "nearest_railway": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "field",
+        "type": "string"
+       },
+       "km": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       },
+       "drive_minutes": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       }
+      }
+     },
+     "city_centre": {
+      "kind": "object",
+      "fields": {
+       "km": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       },
+       "drive_minutes": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       }
+      }
+     },
+     "setting": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "In the city",
+       "Edge of city",
+       "Out of town",
+       "Remote"
+      ]
+     },
+     "road_notes": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 200
+     },
+     "show_road_notes": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     },
+     "coach_parking": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     },
+     "in_resort_transport": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 60
+     },
+     "nearby": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "field",
+         "type": "string"
+        },
+        "type": {
+         "kind": "field",
+         "type": "objectid",
+         "ref": "option_values",
+         "list": "nearby_place_types"
+        },
+        "km": {
+         "kind": "field",
+         "type": "number",
+         "min": 0
+        },
+        "icon": {
+         "kind": "field",
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "connectivity": {
+    "kind": "object",
+    "fields": {
+     "wifi_rooms": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "Free",
+       "Paid",
+       "None"
+      ]
+     },
+     "wifi_venues": {
+      "kind": "object",
+      "fields": {
+       "level": {
+        "kind": "field",
+        "type": "string",
+        "enum": [
+         "Free",
+         "Paid",
+         "None"
+        ]
+       },
+       "speed_mbps": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       }
+      }
+     },
+     "event_bandwidth": {
+      "kind": "object",
+      "fields": {
+       "mbps": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       },
+       "cost_note": {
+        "kind": "field",
+        "type": "string"
+       }
+      }
+     },
+     "wired_internet": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     },
+     "mobile_network": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "operator": {
+         "kind": "field",
+         "type": "objectid",
+         "ref": "option_values"
+        },
+        "strength": {
+         "kind": "field",
+         "type": "string",
+         "enum": [
+          "Good",
+          "Patchy",
+          "None"
+         ]
+        }
+       }
+      }
+     },
+     "power_backup": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "Full property",
+       "Partial (public areas only)",
+       "None"
+      ]
+     },
+     "nearest_hospital": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "field",
+        "type": "string"
+       },
+       "km": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       },
+       "drive_minutes": {
+        "kind": "field",
+        "type": "number",
+        "min": 0
+       }
+      }
+     },
+     "doctor": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "On site 24x7",
+       "On call",
+       "None"
+      ]
+     },
+     "first_aid": {
+      "kind": "array",
+      "of": {
+       "kind": "field",
+       "type": "string"
+      }
+     },
+     "safety_features": {
+      "kind": "array",
+      "of": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "space_features"
+      }
+     },
+     "safety_notes": {
+      "kind": "field",
+      "type": "string",
+      "maxlength": 200
+     }
+    }
+   },
+   "seasons": {
+    "kind": "object",
+    "fields": {
+     "peak_months": {
+      "kind": "array",
+      "of": {
+       "kind": "field",
+       "type": "number",
+       "min": 1,
+       "max": 12
+      }
+     },
+     "best_value_months": {
+      "kind": "array",
+      "of": {
+       "kind": "field",
+       "type": "number",
+       "min": 1,
+       "max": 12
+      }
+     },
+     "closed_periods": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "from": {
+         "kind": "field",
+         "type": "date"
+        },
+        "to": {
+         "kind": "field",
+         "type": "date"
+        },
+        "reason": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 120
+        }
+       }
+      }
+     },
+     "seasonal_notes": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "months": {
+         "kind": "array",
+         "of": {
+          "kind": "field",
+          "type": "number",
+          "min": 1,
+          "max": 12
+         }
+        },
+        "note": {
+         "kind": "field",
+         "type": "string",
+         "maxlength": 120
+        },
+        "space": {
+         "kind": "field",
+         "type": "objectid"
+        }
+       }
+      }
+     },
+     "show_seasonal_notes": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     }
+    }
+   },
+   "room_night_rate": {
+    "kind": "object",
+    "fields": {
+     "from": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "to": {
+      "kind": "field",
+      "type": "number",
+      "min": 0
+     },
+     "show_on_website": {
+      "kind": "field",
+      "type": "boolean",
+      "default": false
+     }
+    }
+   },
+   "activities_here": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "activity": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "option_values",
+       "list": "service_categories"
+      },
+      "space": {
+       "kind": "field",
+       "type": "objectid"
+      },
+      "group_min": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "group_max": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      }
+     }
+    }
+   },
+   "on_property_experiences": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "name": {
+       "kind": "field",
+       "type": "string"
+      },
+      "icon": {
+       "kind": "field",
+       "type": "string"
+      },
+      "note": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      },
+      "run_by": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "Property",
+        "teamtrip"
+       ]
+      }
+     }
+    }
+   },
+   "best_fit_packages": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "package": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "packages"
+      },
+      "fit": {
+       "kind": "field",
+       "type": "string"
+      },
+      "group_min": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "group_max": {
+       "kind": "field",
+       "type": "number",
+       "min": 0
+      },
+      "space": {
+       "kind": "field",
+       "type": "objectid"
+      },
+      "why": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 120
+      }
+     }
+    }
+   },
+   "case_studies": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "client_name": {
+       "kind": "field",
+       "type": "string"
+      },
+      "client_logo": {
+       "kind": "field",
+       "type": "string"
+      },
+      "confidential": {
+       "kind": "field",
+       "type": "boolean",
+       "default": false
+      },
+      "head_count": {
+       "kind": "field",
+       "type": "number"
+      },
+      "nights": {
+       "kind": "field",
+       "type": "number"
+      },
+      "month_year": {
+       "kind": "field",
+       "type": "string"
+      },
+      "spaces_used": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "string"
+       }
+      },
+      "what_we_did": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 160
+      },
+      "photos": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "backup_properties": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "property": {
+       "kind": "field",
+       "type": "objectid",
+       "ref": "properties_list"
+      },
+      "reason": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 100
+      }
+     }
+    }
+   },
+   "internal_notes": {
+    "kind": "object",
+    "fields": {
+     "sales_contacts": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "field",
+         "type": "string"
+        },
+        "role": {
+         "kind": "field",
+         "type": "string"
+        },
+        "phone": {
+         "kind": "field",
+         "type": "string"
+        },
+        "email": {
+         "kind": "field",
+         "type": "string"
+        }
+       }
+      }
+     },
+     "contract_status": {
+      "kind": "field",
+      "type": "string",
+      "enum": [
+       "None",
+       "Rates agreed",
+       "Preferred partner"
+      ]
+     },
+     "last_site_visit": {
+      "kind": "object",
+      "fields": {
+       "on": {
+        "kind": "field",
+        "type": "date"
+       },
+       "by": {
+        "kind": "field",
+        "type": "string"
+       }
+      }
+     },
+     "notes": {
+      "kind": "field",
+      "type": "string"
+     },
+     "attachments": {
+      "kind": "array",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "field",
+         "type": "string"
+        },
+        "path": {
+         "kind": "field",
+         "type": "string"
+        },
+        "uploaded_at": {
+         "kind": "field",
+         "type": "date"
+        }
+       }
+      }
+     }
+    }
+   },
+   "verified": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "tab": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "basics",
+        "banner",
+        "management",
+        "verdict",
+        "rooms",
+        "venues",
+        "party",
+        "food",
+        "policies",
+        "location",
+        "amenities",
+        "price",
+        "activities",
+        "connectivity",
+        "seasons",
+        "past_events",
+        "custom",
+        "internal_notes",
+        "seo"
+       ]
+      },
+      "on": {
+       "kind": "field",
+       "type": "date"
+      },
+      "by": {
+       "kind": "field",
+       "type": "string"
+      }
+     }
+    }
+   },
+   "custom_sections": {
+    "kind": "array",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "heading": {
+       "kind": "field",
+       "type": "string",
+       "maxlength": 60
+      },
+      "show_after": {
+       "kind": "field",
+       "type": "string"
+      },
+      "layout": {
+       "kind": "field",
+       "type": "string",
+       "enum": [
+        "Text",
+        "Icon list",
+        "Cards",
+        "Table",
+        "Q&A",
+        "Image gallery",
+        "Tips box"
+       ]
+      },
+      "items": {
+       "kind": "array",
+       "of": {
+        "kind": "field",
+        "type": "any"
+       }
+      },
+      "show_in_jump_links": {
+       "kind": "field",
+       "type": "boolean",
+       "default": false
+      },
+      "show_on_website": {
+       "kind": "field",
+       "type": "boolean",
+       "default": false
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -15,54 +15,18 @@
 
 import { z } from 'zod';
 import { get, post, put } from '../api.js';
+import { shapeFor, unknownFields, manifestInfo } from '../fieldShape.js';
 
-const bannerSection = z.object({
-    heading: z.string().optional().describe('The destination name. The H1 and the listing title.'),
-    tag_line: z.string().optional(),
-    description: z.string().optional().describe('The intro paragraph.'),
-    image: z.string().optional().describe('Upload with slot outing_banner first, then pass the url.'),
-    gallery: z.array(z.string()).optional().describe('Banner strip, slot outing_banner.'),
-    points: z.array(z.any()).optional(),
-});
-
-const tile = z.object({
-    title: z.string().optional(),
-    description: z.string().optional(),
-    image: z.string().optional().describe('Upload with slot outing_tile first, then pass the url.'),
-});
-
-export const outingShape = {
-    banner_section: bannerSection.optional(),
-    reach_destination: z.object({
-        map_string: z.string().optional(),
-        transport_mode: z.array(z.any()).optional(),
-        detials_to_react: z.string().optional().describe('Spelled this way in the model.'),
-    }).optional(),
-    best_food: z.array(tile).optional(),
-    best_activities: z.array(tile).optional(),
-    top_activities: z.array(tile).optional(),
-    perks: z.array(z.string()).optional(),
-    // Range checked in validate_outing_page rather than here: enforced in the
-    // schema, the SDK rejects the call with a protocol error and a model asking
-    // what is wrong gets no list of problems.
-    rating: z.number().optional().describe('Out of 5.'),
-    page_slug: z.string().optional()
-        .describe('Lowercase letters, numbers and hyphens. Must be unique.'),
-    country: z.string().optional().describe('A country id from list_locations.'),
-    state: z.string().optional().describe('A state id from list_locations.'),
-    city: z.string().optional().describe('A city id from list_locations.'),
-    location_type: z.string().optional(),
-    faqs_list: z.array(z.any()).optional(),
-    property_list_available: z.array(z.string()).optional()
-        .describe('Property ids from list_properties.'),
-    testimonials_list: z.array(z.string()).optional(),
-    meta_title: z.string().optional(),
-    meta_description: z.string().optional(),
-    meta_key: z.string().optional(),
-    meta_robots: z.string().optional(),
-    bottom_section: z.array(z.any()).optional(),
-    internal_section: z.array(z.any()).optional(),
-};
+/**
+ * The fields, generated from the website's own Mongoose schema.
+ *
+ * This was 21 hand-written fields and the model has 58. The destination guide
+ * work added page_level, destination_name, scope, areas, seasons, routes,
+ * places, time plans, itineraries, case studies and the rest, and none of them
+ * were here - so an assistant filling in a guide had them stripped out by zod
+ * on the way past and got a success back. See src/fieldShape.js.
+ */
+export const outingShape = shapeFor('outing');
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 const SLUG = /^[a-z0-9-]+$/;
@@ -84,11 +48,85 @@ function flattenLocations(countries) {
 }
 
 async function problemsWith(draft, { existingSlugs } = {}) {
-    const problems = [];
+    const problems = [...unknownFields(draft, 'outing')];
     const b = draft.banner_section || {};
 
-    if (!b.heading || !String(b.heading).trim()) {
-        problems.push('banner_section.heading is the destination name and the page has no title without it.');
+    /*
+     * Only the web address stops a save, which is the rule the dashboard
+     * settled on: the 44 pages that exist were all incomplete when guides
+     * arrived, and a form that refuses to save until a page is finished
+     * cannot be used to finish it. Everything else here is reported.
+     */
+    if (!draft.destination_name && !b.heading) {  // eslint-disable-line
+        problems.push(
+            'Neither destination_name nor banner_section.heading is set, so the page has no '
+            + 'name. destination_name is the one the guide layout and the hub read.',
+        );
+    }
+
+    if (draft.page_level === 'Area page' && !draft.parent_guide) {
+        problems.push(
+            'page_level is "Area page" but parent_guide is empty. An area page is reached '
+            + 'through the guide above it, and without a parent it appears nowhere.',
+        );
+    }
+    if (draft.page_level !== 'Area page' && draft.parent_guide) {
+        problems.push('parent_guide is only read when page_level is "Area page".');
+    }
+
+    if (draft.page_level === 'Area page' && draft.show_on_hub) {
+        problems.push('Area pages are not listed on the hub, so show_on_hub does nothing here.');
+    }
+
+    for (const [field, max] of [['destination_name', 60], ['headline', 120]]) {
+        if (draft[field] && String(draft[field]).length > max) {
+            problems.push(`${field} is longer than ${max} characters and the save will be refused.`);
+        }
+    }
+
+    if (draft.rough_budget?.from && draft.rough_budget?.to
+        && draft.rough_budget.from > draft.rough_budget.to) {
+        problems.push('rough_budget.from is greater than rough_budget.to.');
+    }
+    if (draft.rough_budget && draft.rough_budget.show_on_website === undefined
+        && (draft.rough_budget.from || draft.rough_budget.to)) {
+        problems.push(
+            'rough_budget has a figure but show_on_website is not set. It stays off the '
+            + 'website unless you set it to true.',
+        );
+    }
+
+    if (draft.group_size?.min && draft.group_size?.max
+        && draft.group_size.min > draft.group_size.max) {
+        problems.push('group_size.min is greater than group_size.max.');
+    }
+
+    // Area names are how places, time plans and the comparison table join up.
+    const areaNames = new Set((draft.areas || []).map((a) => a && a.name).filter(Boolean));
+    for (const p of draft.places || []) {
+        if (p?.area && areaNames.size && !areaNames.has(p.area)) {
+            problems.push(`places: "${p.name || p.area}" names area "${p.area}", which is not in areas.`);
+        }
+    }
+    for (const t of draft.time_plans || []) {
+        if (t?.applies_to && areaNames.size && !areaNames.has(t.applies_to)) {
+            problems.push(`time_plans: applies_to "${t.applies_to}" is not one of the areas.`);
+        }
+    }
+
+    for (const c of draft.custom_sections || []) {
+        if (c?.show_after && !manifestInfo.guideTabs.includes(c.show_after)) {
+            problems.push(
+                `custom_sections: show_after "${c.show_after}" is not a section. One of: `
+                + manifestInfo.guideTabs.join(', '),
+            );
+        }
+    }
+
+    for (const v of draft.verified || []) {
+        if (v?.tab && !manifestInfo.guideTabs.includes(v.tab)) {
+            problems.push(`verified: "${v.tab}" is not one of the tabs.`);
+        }
     }
 
     if (!draft.page_slug) {
@@ -111,6 +149,24 @@ async function problemsWith(draft, { existingSlugs } = {}) {
 
     if (!(b.gallery || []).length && !b.image) {
         problems.push('banner_section has no image and no gallery, so the page opens with nothing to look at.');
+    }
+
+    /*
+     * Only once the draft is actually a guide. The 44 pages that predate guides
+     * are ordinary outing pages and work without any of this, so flagging a
+     * missing scope on every one of them would be noise - and noise in a
+     * validator is how people learn to stop reading it.
+     */
+    const isGuide = ['page_level', 'destination_name', 'headline', 'areas', 'seasons',
+        'routes', 'places', 'time_plans', 'itineraries', 'budget_band', 'cta']
+        .some((k) => draft[k] !== undefined);
+
+    if (isGuide && draft.scope === undefined && draft.page_level !== 'Area page') {
+        problems.push(
+            'scope is not set. The hub filters on it, and a guide without one is listed '
+            + 'under "not yet rated against these filters" rather than under Domestic or '
+            + 'International.',
+        );
     }
 
     if (draft.rating !== undefined && (draft.rating < 0 || draft.rating > 5)) {
@@ -167,8 +223,10 @@ function summarise(o) {
     if (!o) return null;
     return {
         _id: o._id,
-        name: o.banner_section?.heading,
+        name: o.destination_name || o.banner_section?.heading,
         page_slug: o.page_slug,
+        page_level: o.page_level,
+        scope: o.scope,
         is_hidden: o.is_hidden,
         on_home_page: o.home_page_property_listing,
     };

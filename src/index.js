@@ -22,6 +22,7 @@ import { imageTools } from './tools/images.js';
 import { packageTools } from './tools/packages.js';
 import { propertyTools } from './tools/properties.js';
 import { outingTools } from './tools/outing.js';
+import { optionListTools } from './tools/optionLists.js';
 import { blogTools } from './tools/blog.js';
 import { gameTools } from './tools/games.js';
 
@@ -203,7 +204,8 @@ function register({ name, config: cfg, run, raw }) {
     });
 }
 
-for (const tool of [...readTools, ...imageTools, ...packageTools, ...propertyTools, ...outingTools, ...blogTools, ...gameTools]) register(tool);
+for (const tool of [...readTools, ...imageTools, ...packageTools, ...propertyTools, ...outingTools,
+    ...optionListTools, ...blogTools, ...gameTools]) register(tool);
 
 /**
  * The field limits, as a resource rather than a tool. The model should

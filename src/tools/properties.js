@@ -20,68 +20,23 @@
 
 import { z } from 'zod';
 import { get, post, put } from '../api.js';
+import { shapeFor, unknownFields, manifestInfo } from '../fieldShape.js';
 
 /** Suitable-for tiles: the "good for team offsites" row on a stay page. */
-const suitableFor = z.object({
-    // Optional in the schema so validate_property can report it as a problem.
-    // Required here instead would make the SDK reject the call with a protocol
-    // error, and a model asking what is wrong would get no list of problems.
-    title: z.string().optional().describe('What the place suits, e.g. "Large groups".'),
-    description: z.string().optional(),
-    image: z.string().optional().describe('Upload with slot property_suitable first, then pass the url.'),
-});
-
-const bannerSection = z.object({
-    heading: z.string().describe('The property name. This is the H1 and the listing title.'),
-    tag_line: z.string().optional(),
-    description: z.string().optional().describe('The intro paragraph under the name.'),
-    gallery: z.array(z.string()).optional()
-        .describe('Banner strip images. Upload with slot property_banner first, then pass the urls.'),
-});
-
-const aboutSection = z.object({
-    description: z.string().optional(),
-    stats: z.array(z.any()).optional(),
-});
-
 /**
- * Loose on shape, strict on references.
+ * The fields, generated from the website's own Mongoose schema.
  *
- * Text limits are advisory because nothing on the server enforces them and a
- * schema that invented its own would reject drafts the dashboard accepts. Ids
- * are strict because a wrong one writes into the wrong collection.
+ * This was 21 hand-written fields and the model has 83. The property profile
+ * work added the verdict, room categories, spaces, policies, location access,
+ * connectivity, seasons and past events, and none of them were here - so an
+ * assistant filling in a profile had them stripped out by zod on the way past
+ * and got a success back. See src/fieldShape.js.
  */
-export const propertyShape = {
-    banner_section: bannerSection.optional(),
-    about_section: aboutSection.optional(),
-    image: z.string().optional()
-        .describe('The listing card image. Upload with slot property_card first, then pass the url.'),
-    page_slug: z.string().optional()
-        .describe('Lowercase letters, numbers and hyphens. Leave out and one is made from the heading.'),
-    property_type: z.string().optional().describe('An id from list_property_types.'),
-    amenities_list: z.array(z.string()).optional()
-        .describe('Exact strings from list_amenities. Anything else renders as a blank row.'),
-    suitable_for_list: z.array(suitableFor).optional(),
-    faqs_list: z.array(z.any()).optional(),
-    country: z.string().optional().describe('A country id from list_locations.'),
-    state: z.string().optional().describe('A state id from list_locations.'),
-    city: z.string().optional().describe('A city id from list_locations.'),
-    location_type: z.string().optional(),
-    location_name: z.string().optional(),
-    outing_page: z.string().optional().describe('An id from list_outing_pages.'),
-    testimonials_list: z.array(z.string()).optional(),
-    meta_title: z.string().optional(),
-    meta_description: z.string().optional(),
-    meta_key: z.string().optional(),
-    meta_robots: z.string().optional(),
-    bottom_section: z.array(z.any()).optional(),
-    internal_section: z.array(z.any()).optional(),
-};
+export const propertyShape = shapeFor('property');
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 const SLUG = /^[a-z0-9-]+$/;
 
-/** Flattens the nested location document into rows a model can pick from. */
 function flattenLocations(countries) {
     const rows = [];
     for (const country of countries || []) {
@@ -131,8 +86,60 @@ async function slugsInUse() {
 }
 
 async function problemsWith(draft, { existingSlugs } = {}) {
-    const problems = [];
+    const problems = [...unknownFields(draft, 'property')];
     const b = draft.banner_section || {};
+
+    /*
+     * The profile fields that are never served to the website. Writing one is
+     * allowed - they are what the sales team reads - but an assistant should
+     * know it is not writing public copy. The list comes from the schema, so
+     * it cannot fall out of step with what the API actually withholds.
+     */
+    const internal = manifestInfo.internalPaths.property
+        .filter((p) => !p.includes('.') && draft[p] !== undefined);
+    if (internal.length) {
+        problems.push(
+            `These are internal and never shown on the website: ${internal.join(', ')}. `
+            + 'That is intended - they are for the team - but do not write public copy into them.',
+        );
+    }
+
+    if (draft.verdict && draft.verdict.show_on_website === undefined
+        && (draft.verdict.line || (draft.verdict.good_for || []).length)) {
+        problems.push(
+            'verdict has content but show_on_website is not set, so none of it reaches the '
+            + 'page. Set verdict.show_on_website to true to publish it.',
+        );
+    }
+    if (draft.verdict?.show_watch_out_for && !(draft.verdict.watch_out_for || []).length) {
+        problems.push('verdict.show_watch_out_for is on but watch_out_for is empty.');
+    }
+
+    if (draft.google && draft.google.show_on_website === undefined && draft.google.rating) {
+        problems.push('google.rating is set but google.show_on_website is not, so it stays hidden.');
+    }
+
+    if (draft.total_rooms && (draft.room_categories || []).length) {
+        const summed = draft.room_categories.reduce((n, r) => n + (Number(r?.rooms) || 0), 0);
+        if (summed > draft.total_rooms) {
+            problems.push(
+                `room_categories add up to ${summed} rooms but total_rooms is ${draft.total_rooms}.`,
+            );
+        }
+    }
+
+    for (const v of draft.verified || []) {
+        if (v?.tab && !manifestInfo.propertyTabs.includes(v.tab)) {
+            problems.push(`verified: "${v.tab}" is not one of the tabs.`);
+        }
+    }
+
+    for (const [a, b2, label] of [
+        ['quiet_hours_from', 'quiet_hours_to', 'quiet_hours'],
+        ['check_in', 'check_out', 'check in/out'],
+    ]) {
+        if (draft[a] && !draft[b2]) problems.push(`${a} is set but ${b2} is not, so ${label} reads oddly.`);
+    }
 
     if (!b.heading || !String(b.heading).trim()) {
         problems.push('banner_section.heading is the property name and the page has no title without it.');

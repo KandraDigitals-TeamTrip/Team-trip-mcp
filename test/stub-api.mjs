@@ -90,6 +90,24 @@ export function startStub() {
             return send(200, { data: { _id: url.pathname.split('/').pop(), ...body } });
         }
 
+        /* ---- option lists ---- */
+        if (req.method === 'GET' && url.pathname === '/option-lists') {
+            return send(200, { data: [
+                { key: 'offsite_styles', name: 'Offsite styles', value_count: 5 },
+                { key: 'cuisines', name: 'Cuisines', value_count: 12 },
+                { key: 'place_types', name: 'Place types', value_count: 8 },
+            ] });
+        }
+        if (req.method === 'GET' && url.pathname.startsWith('/option-lists/')
+            && url.pathname.endsWith('/values')) {
+            const key = url.pathname.split('/')[2];
+            return send(200, { data: { key, values: [
+                { _id: 'a'.repeat(24), name: 'Party', is_hidden: false },
+                { _id: 'b'.repeat(24), name: 'Hidden one', is_hidden: true },
+                { _id: 'c'.repeat(24), name: 'Grouped', is_hidden: false, parent: { name: 'A group' } },
+            ] } });
+        }
+
         /* ---- outing ---- */
         if (req.method === 'POST' && url.pathname === '/outing') {
             const body = JSON.parse(await text(req));
